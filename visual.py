@@ -16,7 +16,7 @@ def frame_render(maze: list[list[int]], first_frame: bool = False) -> None:
     short = SHORT[short_idx]
     for row in maze:
         print("".join(
-            wall if cell == 1 else START if cell == 3 else END if cell in (99, 9) else short if cell == 8 else LOGO if cell == 42 else EMPTY
+            wall if cell == 1 else short if cell == 8 else LOGO if cell == 42 else EMPTY
             for cell in row))
     
 
@@ -40,7 +40,7 @@ def visual_generator(maze: list[list[int]]) -> None:
         short = SHORT[short_idx]
         for row in maze:
             print("".join(
-                wall if cell == 1 else START if cell == 3 else END if cell == 99 else short if cell == 8 else LOGO if cell == 42 else EMPTY
+                wall if cell == 1 else START if cell == 3 else END if cell in (99, 9) else short if cell == 8 else LOGO if cell == 42 else EMPTY
                 for cell in row))
 
     # 3. Print menu and wait for user input

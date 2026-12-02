@@ -201,99 +201,72 @@ def build_packman_style(grid: list[list[int]], start: list[int], delay: float, s
         time.sleep(delay)
     return grid
 
+def break_the_walls(grid: list[list[int]], rng: random.Random, delay: float, walls: set[tuple]) -> list[list[int]]:
 
-def merge_first_line(grid: list[list[int]], line: int, rng: random.Random) -> list[list[int]]:
-    for i in range(1, len(grid[0]) - 2, 2):     # random decide wich cells will be merged
-        if rng.choice([True, False]):
-            grid[line][i + 1] = 0
-            id_tmp = grid[line][i + 2]
-            for a in range(i + 2, len(grid[0]), 2):
-                if id_tmp == grid[line][a]:
-                    grid[line][a] = grid[line][a - 2]
-
-    south_wall = 0
-    for i in range(1, len(grid[0]) - 2, 2):     # random, or not, decide wich soth_wall of serie will be open
-        if (grid[line][i] != grid[line][i + 2] ) and south_wall == 0:
-            grid[line + 1][i] = 0
+    wall_list = sorted(walls)   # 1. Convert set -> deterministic list
+    rng.shuffle(wall_list) 
+    for wall_y, wall_x in wall_list:
+        if wall_y % 2 == 0:
+            if grid[wall_y - 1][wall_x] == grid[wall_y + 1][wall_x]:
+                continue
+            else:
+                grid[wall_y][wall_x] = 0
+                minimum = min(grid[wall_y - 1][wall_x], grid[wall_y + 1][wall_x])
+                need_to_change = max(grid[wall_y - 1][wall_x], grid[wall_y + 1][wall_x])
         else:
-            if rng.choice([True, False]):
-                grid[line + 1][i] = 0
-                south_wall += 1
-        if grid[line][i] != grid[line][i + 2]:
-            south_wall = 0
-        print(f"{grid[line][i]}, i = {i}, len(grid[0] = {len(grid[0])})")
-    if south_wall == 0:
-        grid[line + 1][i + 2] = 0
-
-
-
-    print("merge_first_line print")
-    print_grid(grid)
-    # visual.visual_generator(grid)
+            if grid[wall_y][wall_x - 1] == grid[wall_y][wall_x + 1]:
+                continue
+            else:
+                grid[wall_y][wall_x] = 0
+                minimum = min(grid[wall_y][wall_x -1], grid[wall_y][wall_x + 1])
+                need_to_change = max(grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
+        #if minimum in (3, 9 ,99):
+        #    minimum -=1
+        
+        for cy in range(1, len(grid) - 1, 2):
+            for cx in range(1, len(grid[0]) - 1, 2):
+                if grid[cy][cx] == need_to_change:
+                    grid[cy][cx] = minimum
+                visual.frame_render(grid)
+                time.sleep(delay)
+                
 
     return grid
 
-
-def generate_row(grid: list[list[int]], current_row: int, rng: random.Random) -> list[list[int]]:
-    last_id = grid[current_row - 2][len(grid[0]) - 2]
-    un_id = last_id + 1
-    print(un_id)
-    for i in range(1, len(grid[0]), 2):
-        if (grid[current_row - 1][i] == 0):
-            grid[current_row][i] = grid[current_row - 2][i]
-        else:
-            grid[current_row][i] = un_id
-            un_id += 1
-
-    return grid
-
-def merge(grid: list[list[int]], line: int, rng: random.Random) -> list[list[int]]:
-    for i in range(1, len(grid[0]) - 2, 2):     # random decide wich cells will be merged
-        if grid[line][i] != grid[line][i + 2]:
-            if rng.choice([True, False]):
-                grid[line][i + 1] = 0
-                id_tmp = grid[line][i + 2]
-                for a in range(i + 2, len(grid[0]), 2):
-                    if id_tmp == grid[line][a]:
-                        grid[line][a] = grid[line][a - 2]
-
-    south_wall = 0
-    for i in range(1, len(grid[0]) - 2, 2):     # random, or not, decide wich soth_wall of serie will be open
-        if (grid[line][i] != grid[line][i + 2]) and south_wall == 0:
-            grid[line + 1][i] = 0
-        else:
-            if rng.choice([True, False]):
-                grid[line + 1][i] = 0
-                south_wall += 1
-        if grid[line][i] != grid[line][i + 2]:
-            south_wall = 0
-    if south_wall == 0:
-        grid[line + 1][i + 2] = 0
-
-
-
-    print("merge print")
-    print_grid(grid)
-    # visual.visual_generator(grid)
-
-    return grid
-
-def eller_algorithm(grid: list[list[int]], start: list[int], seed: str | None = None) -> list[list[int]]:
+def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], delay: float, seed: str | None = None) -> list[list[int]]:
     if seed is None:
         rng = random.Random()
     else:
         rng = random.Random(seed)
-    line = 1
-    for i in range(1, len(grid[0]), 2):
-        if grid[line][i] not in (3, 9, 99, 42):
-            grid[line][i] = i - 1
-    print_grid(grid)
-    grid = merge_first_line(grid, line, rng)
-    for i in range(3, len(grid) - 2, 2):
-        grid = generate_row(grid, i, rng)
-        grid = merge(grid, i, rng)
+    walls: set[tuple] = set()
+    index = 101
+    for y in range(1, len(grid) - 1, 2):
+        x = 1
+        for x in range(1, len(grid[0]) - 1, 2):
+            if grid[y][x] == 42:
+                continue
+            if grid[y][x] not in(42, 3, 9, 99):
+                if index in (42, 3, 9, 99):
+                    index += 1
+                grid[y][x] = index
+                index += 1
+            if x + 2 < len(grid[0]) - 1 and grid [y][x+2] != 42:
+                walls.add((y, x + 1))
+            if y + 2 < len(grid) - 1 and grid[y + 2][x] != 42:
+                walls.add((y+1, x))
+#breaking the walls randomally
+    grid = break_the_walls(grid, rng, delay, walls)
+    for cy in range(1, len(grid) - 1, 2):
+        for cx in range(1, len(grid[0]) - 1, 2):
+            if grid[cy][cx] not in (1, 42):
+                grid[cy][cx] = 0
+    grid = set_start_end(grid, start, exit)
+    
+    print(walls)
+        
 
-    visual.visual_generator(grid)
+
+    # visual.visual_generator(grid)
 
 
     return grid
@@ -313,16 +286,16 @@ if __name__ == "__main__":
     start_point = [y*2 + 1, x*2 + 1]
     x, y = params.exit
     exit_point = [y*2 + 1, x*2 + 1]
-    while True:
-        grid = grid_generator(params.width, params.height, start_point, exit_point)
+    #while True:
+    grid = grid_generator(params.width, params.height, start_point, exit_point)
 
-    # grid = eller_algorithm(grid, start_point, params.seed) <====
-        if params.perfect is True:
-            grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
-        else:
-            grid = build_packman_style(grid, start_point, params.delay, params.seed)
+    grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
+     #   if params.perfect is True:
+     #       grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
+     #   else:
+     #       grid = build_packman_style(grid, start_point, params.delay, params.seed)
         # print_grid(grid)
-        hexa = exporter.make_file(grid, params.entry, params.exit)
-        write_to_file(hexa, params.output_file)
-        # print(hexa)
-        visual.visual_generator(grid)
+    hexa = exporter.make_file(grid, params.entry, params.exit)
+    write_to_file(hexa, params.output_file)
+    # print(hexa)
+    visual.visual_generator(grid)
