@@ -95,7 +95,7 @@ def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> l
 def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
     for i in range(1, len(stack)):
         y, x = stack[i]
-        if grid[y][x] != 99:
+        if grid[y][x] not in (9, 99):
             grid[y][x] = 8
         one_before_y, one_before_x = stack[i-1]
         direction_x = x - one_before_x
@@ -262,7 +262,7 @@ def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], 
                 grid[cy][cx] = 0
     grid = set_start_end(grid, start, exit)
     
-    print(walls)
+    # print(walls)
         
 
 
@@ -270,8 +270,54 @@ def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], 
 
 
     return grid
-    
 
+def find_short_way(grid: list[list[int]], start: list[int], perfect: bool, seed: str | None = None) -> list[list[int]]:
+    """Finding shortest way, only way in case of Perfect-maze"""
+
+    rng = random.Random(seed)
+    all_possible_ways: list[list[tuple[int,int]]] = []
+    stack:list[tuple[int,int]] = [(start[0], start[1])]
+    directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
+    print(f"start of stack {stack}")
+    while stack:
+        b, a = stack[-1]
+        if grid[b][a] == 0:
+            grid[b][a] = 100
+        if grid[b][a] in (9, 99):
+            if perfect is True:
+                grid = grid_repair(grid)
+                grid = run_short_way(grid, stack)
+                return grid
+            else:
+                all_possible_ways.append(stack.copy())
+        current_y, current_x = stack[-1]
+        available_neighbors = []
+        for y, x in directions:
+            walls = (current_y + int(y/2), current_x + int(x/2))
+            checked_x = x + current_x
+            checked_y = y + current_y
+            if len(grid) > checked_y > 0 and len(grid[0]) > checked_x > 0 and grid[checked_y][checked_x] in (0, 9) and grid[walls[0]][walls[1]] == 0:
+                available_neighbors.append((checked_y, checked_x))
+        if available_neighbors:
+            stack.append(rng.choice(available_neighbors))
+        else:
+            stack.pop()
+
+    shortest_stack = min(all_possible_ways, key=len)
+    grid = grid_repair(grid)
+    grid = run_short_way(grid, shortest_stack)
+    print_grid(grid)
+    return grid
+
+    
+def grid_repair(grid: list[list[int]]) -> list[list[int]]:
+    """ After manipulations on the grid, bring it again to 1, 0 view """
+
+    for cy in range(1, len(grid) - 1, 2):
+        for cx in range(1, len(grid[0]) - 1, 2):
+            if grid[cy][cx] not in (1, 3, 9, 42):
+                grid[cy][cx] = 0
+    return grid
 
 
 def write_to_file(hexa: list[str], file_name: str) -> None:
@@ -286,16 +332,17 @@ if __name__ == "__main__":
     start_point = [y*2 + 1, x*2 + 1]
     x, y = params.exit
     exit_point = [y*2 + 1, x*2 + 1]
-    #while True:
-    grid = grid_generator(params.width, params.height, start_point, exit_point)
+    while True:
+        grid = grid_generator(params.width, params.height, start_point, exit_point)
 
-    grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
-     #   if params.perfect is True:
-     #       grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
-     #   else:
-     #       grid = build_packman_style(grid, start_point, params.delay, params.seed)
+        # grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
+        if params.perfect is True:
+            grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
+        else:
+            grid = build_packman_style(grid, start_point, params.delay, params.seed)
         # print_grid(grid)
-    hexa = exporter.make_file(grid, params.entry, params.exit)
-    write_to_file(hexa, params.output_file)
+        grid = find_short_way(grid, start_point, params.perfect, params.seed)
+        hexa = exporter.make_file(grid, params.entry, params.exit)
+        write_to_file(hexa, params.output_file)
     # print(hexa)
-    visual.visual_generator(grid)
+        visual.visual_generator(grid)
