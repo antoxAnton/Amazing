@@ -104,6 +104,7 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
         y += 1 if direction_y < 0 else (-1 if direction_y > 0 else 0)
 
         grid[y][x] = 8
+    print_grid(grid)
     return grid
 
 def build_perfect_maze(grid: list[list[int]], start: list[int], delay: float, seed: str | None = None) -> list[list[int]]:
@@ -115,9 +116,9 @@ def build_perfect_maze(grid: list[list[int]], start: list[int], delay: float, se
     stack = [tuple(start)]                             # --> start point
     directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
     while stack:
-        b, a = stack[-1]
-        if grid[b][a] == 99:
-            grid = run_short_way(grid, stack)
+        # b, a = stack[-1]
+        # if grid[b][a] == 99:
+        #     grid = run_short_way(grid, stack)
         current_y, current_x = stack[-1]
         available_neighbors = []
         for y, x in directions:
