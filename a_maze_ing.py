@@ -6,11 +6,14 @@ import time
 from typing import Any
 
 def print_grid(grid: list[list[int]]) -> None:
+    """Debugging function"""
+
     for x in range(0,len(grid)):
         print(grid[x])
 
 def test_placing_logo(grid: list[list[int]]) -> list[int]:
     """This function will try to put logo, without doing it, to check if it falling on exit/entry coordinats"""
+
     shifting = [0, 0]
     flag = True
     while flag:
@@ -47,7 +50,8 @@ def test_placing_logo(grid: list[list[int]]) -> list[int]:
 
 
 def build_logo(grid: list[list[int]]) -> list[list[int]]:
-    """Actual printing logo function"""
+    """Creating logo function"""
+
     test = test_placing_logo(grid)
     height = len(grid) if len(grid) % 2 == 0 else (len(grid) - 1)
     width = len(grid[0]) if len(grid[0]) %2 == 0 else (len(grid[0]) - 1)
@@ -75,6 +79,8 @@ def build_logo(grid: list[list[int]]) -> list[list[int]]:
     return grid
 
 def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -> Any:
+    """Creating grid with parametrs from config.txt, all the board are wallls"""
+    
     message: str | None = None
     width = width * 2 + 1
     height = height * 2 + 1
@@ -91,6 +97,8 @@ def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -
     return (grid, message)
 
 def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> list[list[int]]:
+    """Marking Entry and Exit point on Maze board, by 3 - Entry, 9 - Exit"""
+    
     y, x = start
     grid[y][x] = 3
     y, x = exit
@@ -98,6 +106,8 @@ def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> l
     return grid
 
 def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
+    """Running in maze, based on path from Stack(map for short path) and marking each cell with 8 for future visualization"""
+
     for i in range(1, len(stack)):
         y, x = stack[i]
         if grid[y][x] not in (9, 99):
@@ -109,13 +119,13 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
         y += 1 if direction_y < 0 else (-1 if direction_y > 0 else 0)
 
         grid[y][x] = 8
-    # print_grid(grid)
     return grid
 
 def build_perfect_maze(
         grid: list[list[int]], start: list[int], delay: float,
         message: str | None = None, seed: str | None = None) -> list[list[int]]:
-    """Backtracker algorithm"""
+    """Backtracker algorithm. Building maze without closed loops, with dead-ends"""
+
     if seed is None:
         rng = random.Random()
     else:
@@ -149,9 +159,6 @@ def build_perfect_maze(
                 
             grid[current_y + wall_y][current_x + wall_x] = 0
         else:
-            # print_grid(grid)
-            # visual.frame_render(grid)
-            # time.sleep(delay)
             stack.pop()
     return grid
 
@@ -159,7 +166,8 @@ def build_packman_style(
         grid: list[list[int]], start: list[int], delay: float,
         message: str | None = None, seed: str | None = None
         ) -> list[list[int]]:
-    """Backtracker algorithm"""
+    """Backtracker algorithm. Building Maze without dead-ends"""
+
     if seed is None:
         rng = random.Random()
     else:
@@ -187,11 +195,9 @@ def build_packman_style(
                     
             grid[current_y + wall_y][current_x + wall_x] = 0
         else:
-            # print_grid(grid)
             new_directions = [(0, -1), (0, 1), (-1, 0), (1, 0)]
             closed_walls = []
             behind_wall = []
-            # print("CHECK====")
             for y, x in new_directions:
                 checked_x = x + current_x
                 checked_y = y + current_y
@@ -205,11 +211,9 @@ def build_packman_style(
                         and (grid[behind_wall_y][behind_wall_x] != 42)
                     ):
                         behind_wall.append((checked_y, checked_x))
-                    # print(new_neighbors)
             if len(closed_walls) == 3 and len(behind_wall) > 0:
                 new_y, new_x = rng.choice(behind_wall)
                 grid[new_y][new_x] = 0
-
             stack.pop()
         
         messages = ["Loading..."]
@@ -223,6 +227,7 @@ def break_the_walls(
         grid: list[list[int]], rng: random.Random, delay: float,
         walls: set[tuple], message: str | None = None
         ) -> list[list[int]]:
+    """Breaking walls, to create "common areas" of future Maze"""
 
     wall_list = sorted(walls)   # 1. Convert set -> deterministic list
     rng.shuffle(wall_list) 
@@ -286,13 +291,6 @@ def kruskal_algorithm(
             if grid[cy][cx] not in (1, 42):
                 grid[cy][cx] = 0
     grid = set_start_end(grid, start, exit)
-    
-    # print(walls)
-        
-
-
-    # visual.visual_generator(grid)
-
 
     return grid
 
@@ -300,6 +298,7 @@ from collections import deque
 
 def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
     """Finds the guaranteed shortest path using BFS (works for both perfect and loop mazes)."""
+
     start_pos = (start[0], start[1])
     queue: deque[tuple[int, int]] = deque([start_pos])
     visited: set[tuple[int, int]] = {start_pos}

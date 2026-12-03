@@ -10,6 +10,8 @@ LOGO = "\033[43m  \033[0m"
 def frame_render(
         maze: list[list[int]],  messages: list[str] | None = None,
         first_frame: bool = False) -> None:
+    """Creates each time frame of maze, without Menu, to make an animation at the end"""
+    
     color_idx = 0
     short_idx = 0
 
@@ -27,16 +29,10 @@ def frame_render(
     
 
 def visual_generator(maze: list[list[int]], messages: list[str] | None = None) -> None:
-    # COLORS = ["\033[47m  \033[0m", "\033[44m  \033[0m", "\033[42m  \033[0m"]
-    # EMPTY = "\033[40m  \033[0m"
-    # START = "\033[45m  \033[0m"
-    # END = "\033[41m  \033[0m"
-    # SHORT = ["\033[40m  \033[0m", "\033[46m  \033[0m"]
-    # LOGO = "\033[43m  \033[0m"
+    """ Generating last frame, that will be static and will wait for input"""
 
     color_idx = 0
     short_idx = 0
-    #print("\033[2J", end="")
     while True:
     # 1. Clear terminal and move cursor to top-left
         print("\033[2J\033[H", end="")  # \033[2J
