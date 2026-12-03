@@ -3,6 +3,7 @@ import visual
 import parser
 import exporter
 import time
+from typing import Any
 
 def print_grid(grid: list[list[int]]) -> None:
     for x in range(0,len(grid)):
@@ -73,17 +74,21 @@ def build_logo(grid: list[list[int]]) -> list[list[int]]:
     # print_grid(grid)
     return grid
 
-def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -> list[list[int]]:
+def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -> Any:
+    message: str | None = None
     width = width * 2 + 1
     height = height * 2 + 1
     grid = [[1] * width for _ in range(height)]
     grid = set_start_end(grid, start, exit)
-    if width > 9 and height > 7:
+    if width > 9 * 2 + 1 and height > 7 * 2 + 1:
         grid = build_logo(grid)
+    else:
+        message = ("The size of maze is small, for printing logo. " \
+                "Generating, without Logo...")
 
     visual.frame_render(grid, first_frame=True)     # visualising first frame
 
-    return grid
+    return (grid, message)
 
 def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> list[list[int]]:
     y, x = start
@@ -104,10 +109,12 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
         y += 1 if direction_y < 0 else (-1 if direction_y > 0 else 0)
 
         grid[y][x] = 8
-    print_grid(grid)
+    # print_grid(grid)
     return grid
 
-def build_perfect_maze(grid: list[list[int]], start: list[int], delay: float, seed: str | None = None) -> list[list[int]]:
+def build_perfect_maze(
+        grid: list[list[int]], start: list[int], delay: float,
+        seed: str | None = None, message: str | None = None) -> list[list[int]]:
     """Backtracker algorithm"""
     if seed is None:
         rng = random.Random()
@@ -134,7 +141,8 @@ def build_perfect_maze(grid: list[list[int]], start: list[int], delay: float, se
                 grid[new_y][new_x] = 0
             stack.append((new_y, new_x))
 
-            visual.frame_render(grid)   # visualising current frame
+            messages = ["Loading...", message]
+            visual.frame_render(grid, messages)   # visualising current frame
             time.sleep(delay)
                 
             grid[current_y + wall_y][current_x + wall_x] = 0
@@ -145,7 +153,10 @@ def build_perfect_maze(grid: list[list[int]], start: list[int], delay: float, se
             stack.pop()
     return grid
 
-def build_packman_style(grid: list[list[int]], start: list[int], delay: float, seed: str | None = None) -> list[list[int]]:
+def build_packman_style(
+        grid: list[list[int]], start: list[int], delay: float,
+        message: str | None = None, seed: str | None = None
+        ) -> list[list[int]]:
     """Backtracker algorithm"""
     if seed is None:
         rng = random.Random()
@@ -198,7 +209,9 @@ def build_packman_style(grid: list[list[int]], start: list[int], delay: float, s
                 grid[new_y][new_x] = 0
 
             stack.pop()
-        visual.frame_render(grid)   # visualising current frame
+        
+        messages = ["Loading...", message]
+        visual.frame_render(grid, messages)   # visualising current frame
         time.sleep(delay)
     return grid
 
@@ -277,7 +290,7 @@ def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], 
 
 from collections import deque
 
-def find_short_way(grid: list[list[int]], start: list[int]) -> list[list[int]]:
+def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
     """Finds the guaranteed shortest path using BFS (works for both perfect and loop mazes)."""
     start_pos = (start[0], start[1])
     queue: deque[tuple[int, int]] = deque([start_pos])
@@ -311,10 +324,10 @@ def find_short_way(grid: list[list[int]], start: list[int]) -> list[list[int]]:
                 visited.add((next_y, next_x))
                 parent[(next_y, next_x)] = (current_y, current_x)
                 queue.append((next_y, next_x))
-
+    message: str | None = None
     if exit_pos is None:
-        print("No 'Way' found")
-        return grid
+        message = "No 'Way' found"
+        return (grid, message)
 
     # Reconstruct the shortest path from exit back to start
     shortest_stack: list[tuple[int, int]] = []
@@ -323,8 +336,8 @@ def find_short_way(grid: list[list[int]], start: list[int]) -> list[list[int]]:
         shortest_stack.append(curr)
         curr = parent.get(curr)
     shortest_stack.reverse()
-
-    return run_short_way(grid, shortest_stack)
+    grid = run_short_way(grid, shortest_stack)
+    return (grid, message)
 
 
     
@@ -345,23 +358,23 @@ def write_to_file(hexa: list[str], file_name: str) -> None:
 
 if __name__ == "__main__":
     params = parser.read_file()
-    print(params)
+    # print(params)
     x, y = params.entry
     start_point = [y*2 + 1, x*2 + 1]
     x, y = params.exit
     exit_point = [y*2 + 1, x*2 + 1]
     while True:
-        grid = grid_generator(params.width, params.height, start_point, exit_point)
+        grid, message = grid_generator(params.width, params.height, start_point, exit_point)
         if params.algorithm == "Kruskal":
             grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
         if params.algorithm == "BTA" or params.algorithm == None:
             if params.perfect is True:
-                grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
+                grid = build_perfect_maze(grid, start_point, params.delay, message, params.seed)
             else:
-                grid = build_packman_style(grid, start_point, params.delay, params.seed)
+                grid = build_packman_style(grid, start_point, params.delay, message, params.seed)
         # print_grid(grid)
-        grid = find_short_way(grid, start_point)
+        grid, message = find_short_way(grid, start_point)
         hexa = exporter.make_file(grid, params.entry, params.exit)
         write_to_file(hexa, params.output_file)
     # print(hexa)
-        visual.visual_generator(grid)
+        visual.visual_generator(grid, message)

@@ -7,7 +7,9 @@ END = "\033[41m  \033[0m"
 SHORT = ["\033[40m  \033[0m", "\033[46m  \033[0m"]
 LOGO = "\033[43m  \033[0m"
 
-def frame_render(maze: list[list[int]], first_frame: bool = False) -> None:
+def frame_render(
+        maze: list[list[int]],  messages: list[str] | None = None,
+        first_frame: bool = False) -> None:
     color_idx = 0
     short_idx = 0
 
@@ -18,9 +20,12 @@ def frame_render(maze: list[list[int]], first_frame: bool = False) -> None:
         print("".join(
             wall if cell == 1 else short if cell == 8 else LOGO if cell == 42 else EMPTY
             for cell in row))
+    if messages:
+        #for sms in messages:
+            print(messages)
     
 
-def visual_generator(maze: list[list[int]]) -> None:
+def visual_generator(maze: list[list[int]], message: str | None = None) -> None:
     # COLORS = ["\033[47m  \033[0m", "\033[44m  \033[0m", "\033[42m  \033[0m"]
     # EMPTY = "\033[40m  \033[0m"
     # START = "\033[45m  \033[0m"
@@ -42,7 +47,8 @@ def visual_generator(maze: list[list[int]]) -> None:
             print("".join(
                 wall if cell == 1 else START if cell == 3 else END if cell in (99, 9) else short if cell == 8 else LOGO if cell == 42 else EMPTY
                 for cell in row))
-
+        if message:
+            print(message)
     # 3. Print menu and wait for user input
         print("\n=== A-Maze-ing ===")
         print("1. Re-generate a new maze")
