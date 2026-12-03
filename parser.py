@@ -19,6 +19,7 @@ class Params(Enum):
     PERFECT = "PERFECT"
     SEED = "SEED"
     DELAY = "DELAY"
+    ALGORTHM = "ALGORITHM"
 
 class Parameters(BaseModel):
     width: int = Field(ge=2)
@@ -35,6 +36,7 @@ class Parameters(BaseModel):
     perfect: bool
     seed: Optional[str] = None
     delay: float = Field(default=0.02, ge=0)
+    algorithm: Optional[str] = Field(default=None)
 
     @model_validator(mode="after")
     def basic_rules(self) -> "Parameters":
@@ -44,6 +46,8 @@ class Parameters(BaseModel):
             raise ValueError("Exit coordinats outside Maze borders")
         if self.entry == self.exit:
             raise ValueError("Entry and Exit coordinats are same")
+        if self.algorithm != None and (self.algorithm not in ("BTA", "Kruskal")):
+            raise ValueError("Type of algorith, if not None, must be 'BTA' or Kruskal")
         
         return self
 
@@ -79,6 +83,7 @@ def fill_values(reading: str) -> Parameters:
         "output_file": parameters.get(Params.OUTPUT_FILE.value),
         "perfect": parameters.get(Params.PERFECT.value),
         "seed": parameters.get(Params.SEED.value) or None,
+        "algorithm": parameters.get(Params.ALGORTHM.value)
     }
     if parameters.get(Params.DELAY.value):
         data_to_check["delay"] = parameters.get(Params.DELAY.value)

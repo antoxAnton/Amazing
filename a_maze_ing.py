@@ -155,8 +155,8 @@ def build_packman_style(grid: list[list[int]], start: list[int], delay: float, s
     directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
     while stack:
         b, a = stack[-1]
-        if grid[b][a] == 99:
-            grid = run_short_way(grid, stack)
+        # if grid[b][a] == 99:
+        #     grid = run_short_way(grid, stack)
         current_y, current_x = stack[-1]
         available_neighbors = []
         for y, x in directions:
@@ -223,14 +223,17 @@ def break_the_walls(grid: list[list[int]], rng: random.Random, delay: float, wal
                 need_to_change = max(grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
         #if minimum in (3, 9 ,99):
         #    minimum -=1
+        # visual.frame_render(grid)
+        # time.sleep(delay)
         
         for cy in range(1, len(grid) - 1, 2):
             for cx in range(1, len(grid[0]) - 1, 2):
                 if grid[cy][cx] == need_to_change:
                     grid[cy][cx] = minimum
-                visual.frame_render(grid)
-                time.sleep(delay)
-                
+                # visual.frame_render(grid)
+                # time.sleep(delay)
+        visual.frame_render(grid)
+        time.sleep(delay)
 
     return grid
 
@@ -272,43 +275,57 @@ def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], 
 
     return grid
 
-def find_short_way(grid: list[list[int]], start: list[int], perfect: bool, seed: str | None = None) -> list[list[int]]:
-    """Finding shortest way, only way in case of Perfect-maze"""
+from collections import deque
 
-    rng = random.Random(seed)
-    all_possible_ways: list[list[tuple[int,int]]] = []
-    stack:list[tuple[int,int]] = [(start[0], start[1])]
+def find_short_way(grid: list[list[int]], start: list[int]) -> list[list[int]]:
+    """Finds the guaranteed shortest path using BFS (works for both perfect and loop mazes)."""
+    start_pos = (start[0], start[1])
+    queue: deque[tuple[int, int]] = deque([start_pos])
+    visited: set[tuple[int, int]] = {start_pos}
+    parent: dict[tuple[int, int], tuple[int, int]] = {}
     directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
-    print(f"start of stack {stack}")
-    while stack:
-        b, a = stack[-1]
-        if grid[b][a] == 0:
-            grid[b][a] = 100
-        if grid[b][a] in (9, 99):
-            if perfect is True:
-                grid = grid_repair(grid)
-                grid = run_short_way(grid, stack)
-                return grid
-            else:
-                all_possible_ways.append(stack.copy())
-        current_y, current_x = stack[-1]
-        available_neighbors = []
-        for y, x in directions:
-            walls = (current_y + int(y/2), current_x + int(x/2))
-            checked_x = x + current_x
-            checked_y = y + current_y
-            if len(grid) > checked_y > 0 and len(grid[0]) > checked_x > 0 and grid[checked_y][checked_x] in (0, 9) and grid[walls[0]][walls[1]] == 0:
-                available_neighbors.append((checked_y, checked_x))
-        if available_neighbors:
-            stack.append(rng.choice(available_neighbors))
-        else:
-            stack.pop()
 
-    shortest_stack = min(all_possible_ways, key=len)
-    grid = grid_repair(grid)
-    grid = run_short_way(grid, shortest_stack)
-    print_grid(grid)
-    return grid
+    exit_pos: tuple[int, int] | None = None
+
+    while queue:
+        current_y, current_x = queue.popleft()
+
+        # First time reaching the exit is guaranteed to be the shortest path
+        if grid[current_y][current_x] in (9, 99):
+            exit_pos = (current_y, current_x)
+            break
+
+        for dy, dx in directions:
+            wall_y = current_y + dy // 2
+            wall_x = current_x + dx // 2
+            next_y = current_y + dy
+            next_x = current_x + dx
+
+            if (
+                0 < next_y < len(grid) - 1
+                and 0 < next_x < len(grid[0]) - 1
+                and (next_y, next_x) not in visited
+                and grid[wall_y][wall_x] == 0
+                and grid[next_y][next_x] in (0, 9, 99)
+            ):
+                visited.add((next_y, next_x))
+                parent[(next_y, next_x)] = (current_y, current_x)
+                queue.append((next_y, next_x))
+
+    if exit_pos is None:
+        print("No 'Way' found")
+        return grid
+
+    # Reconstruct the shortest path from exit back to start
+    shortest_stack: list[tuple[int, int]] = []
+    curr: tuple[int, int] | None = exit_pos
+    while curr is not None:
+        shortest_stack.append(curr)
+        curr = parent.get(curr)
+    shortest_stack.reverse()
+
+    return run_short_way(grid, shortest_stack)
+
 
     
 def grid_repair(grid: list[list[int]]) -> list[list[int]]:
@@ -316,7 +333,7 @@ def grid_repair(grid: list[list[int]]) -> list[list[int]]:
 
     for cy in range(1, len(grid) - 1, 2):
         for cx in range(1, len(grid[0]) - 1, 2):
-            if grid[cy][cx] not in (1, 3, 9, 42):
+            if grid[cy][cx] not in (1, 3, 9, 99, 42):
                 grid[cy][cx] = 0
     return grid
 
@@ -335,14 +352,15 @@ if __name__ == "__main__":
     exit_point = [y*2 + 1, x*2 + 1]
     while True:
         grid = grid_generator(params.width, params.height, start_point, exit_point)
-
-        # grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
-        if params.perfect is True:
-            grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
-        else:
-            grid = build_packman_style(grid, start_point, params.delay, params.seed)
+        if params.algorithm == "Kruskal":
+            grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
+        if params.algorithm == "BTA" or params.algorithm == None:
+            if params.perfect is True:
+                grid = build_perfect_maze(grid, start_point, params.delay, params.seed)
+            else:
+                grid = build_packman_style(grid, start_point, params.delay, params.seed)
         # print_grid(grid)
-        grid = find_short_way(grid, start_point, params.perfect, params.seed)
+        grid = find_short_way(grid, start_point)
         hexa = exporter.make_file(grid, params.entry, params.exit)
         write_to_file(hexa, params.output_file)
     # print(hexa)
