@@ -114,7 +114,7 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
 
 def build_perfect_maze(
         grid: list[list[int]], start: list[int], delay: float,
-        seed: str | None = None, message: str | None = None) -> list[list[int]]:
+        message: str | None = None, seed: str | None = None) -> list[list[int]]:
     """Backtracker algorithm"""
     if seed is None:
         rng = random.Random()
@@ -141,7 +141,9 @@ def build_perfect_maze(
                 grid[new_y][new_x] = 0
             stack.append((new_y, new_x))
 
-            messages = ["Loading...", message]
+            messages = ["Loading..."]
+            if message:
+                messages.append(message)
             visual.frame_render(grid, messages)   # visualising current frame
             time.sleep(delay)
                 
@@ -210,12 +212,17 @@ def build_packman_style(
 
             stack.pop()
         
-        messages = ["Loading...", message]
+        messages = ["Loading..."]
+        if message:
+            messages.append(message)
         visual.frame_render(grid, messages)   # visualising current frame
         time.sleep(delay)
     return grid
 
-def break_the_walls(grid: list[list[int]], rng: random.Random, delay: float, walls: set[tuple]) -> list[list[int]]:
+def break_the_walls(
+        grid: list[list[int]], rng: random.Random, delay: float,
+        walls: set[tuple], message: str | None = None
+        ) -> list[list[int]]:
 
     wall_list = sorted(walls)   # 1. Convert set -> deterministic list
     rng.shuffle(wall_list) 
@@ -234,23 +241,24 @@ def break_the_walls(grid: list[list[int]], rng: random.Random, delay: float, wal
                 grid[wall_y][wall_x] = 0
                 minimum = min(grid[wall_y][wall_x -1], grid[wall_y][wall_x + 1])
                 need_to_change = max(grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
-        #if minimum in (3, 9 ,99):
-        #    minimum -=1
-        # visual.frame_render(grid)
-        # time.sleep(delay)
         
         for cy in range(1, len(grid) - 1, 2):
             for cx in range(1, len(grid[0]) - 1, 2):
                 if grid[cy][cx] == need_to_change:
                     grid[cy][cx] = minimum
-                # visual.frame_render(grid)
-                # time.sleep(delay)
-        visual.frame_render(grid)
-        time.sleep(delay)
 
+        messages = ["Loading..."]
+        if message:
+            messages.append(message)
+        visual.frame_render(grid, messages)
+        time.sleep(delay)
     return grid
 
-def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], delay: float, seed: str | None = None) -> list[list[int]]:
+
+def kruskal_algorithm(
+        grid: list[list[int]], start: list[int], exit: list[int],
+        delay: float, message: str | None = None, seed: str | None = None
+        ) -> list[list[int]]:
     if seed is None:
         rng = random.Random()
     else:
@@ -272,7 +280,7 @@ def kruskal_algorithm(grid: list[list[int]], start: list[int], exit: list[int], 
             if y + 2 < len(grid) - 1 and grid[y + 2][x] != 42:
                 walls.add((y+1, x))
 #breaking the walls randomally
-    grid = break_the_walls(grid, rng, delay, walls)
+    grid = break_the_walls(grid, rng, delay, walls, message)
     for cy in range(1, len(grid) - 1, 2):
         for cx in range(1, len(grid[0]) - 1, 2):
             if grid[cy][cx] not in (1, 42):
@@ -357,16 +365,18 @@ def write_to_file(hexa: list[str], file_name: str) -> None:
             stream.write(f"{line}\n")
 
 if __name__ == "__main__":
-    params = parser.read_file()
-    # print(params)
-    x, y = params.entry
-    start_point = [y*2 + 1, x*2 + 1]
-    x, y = params.exit
-    exit_point = [y*2 + 1, x*2 + 1]
     while True:
+        params = parser.read_file()
+        # print(params)
+        x, y = params.entry
+        start_point = [y*2 + 1, x*2 + 1]
+        x, y = params.exit
+        exit_point = [y*2 + 1, x*2 + 1]
+        messages: list[str] = []
         grid, message = grid_generator(params.width, params.height, start_point, exit_point)
+        messages.append(message)
         if params.algorithm == "Kruskal":
-            grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, params.seed)
+            grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, message, params.seed)
         if params.algorithm == "BTA" or params.algorithm == None:
             if params.perfect is True:
                 grid = build_perfect_maze(grid, start_point, params.delay, message, params.seed)
@@ -374,7 +384,8 @@ if __name__ == "__main__":
                 grid = build_packman_style(grid, start_point, params.delay, message, params.seed)
         # print_grid(grid)
         grid, message = find_short_way(grid, start_point)
+        messages.append(message)
         hexa = exporter.make_file(grid, params.entry, params.exit)
         write_to_file(hexa, params.output_file)
     # print(hexa)
-        visual.visual_generator(grid, message)
+        visual.visual_generator(grid, messages)
