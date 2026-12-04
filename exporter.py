@@ -1,5 +1,16 @@
+from typing import Any
+
+
+def print_grid(grid: list[list[int]]) -> None:
+    """Debugging function"""
+
+    for x in range(0,len(grid)):
+        print(grid[x])
+
+
 def check_walls(grid: list[list[int]], x: int, y: int) -> str:
     value = 0
+    sms = "valid"
     # print(f"position checked {x},{y}")
     if grid[y - 1][x] == 1:
         value = value | 1
@@ -10,14 +21,12 @@ def check_walls(grid: list[list[int]], x: int, y: int) -> str:
     if grid[y][x - 1] == 1:
         value = value | 8
     result = format(value, 'x')
-    return result
+    return (result)
 
 
 def maze_to_hex(grid: list[list[int]]) -> list[str]:
     width = len(grid[0])
     height = len(grid)
-    # width = len(grid)
-    # height = len(grid[0])
     result: list[str] = []
     x = 1
     y = 1
@@ -28,9 +37,11 @@ def maze_to_hex(grid: list[list[int]]) -> list[str]:
             hexa = check_walls(grid, x ,y)
             line = line + hexa
             x += 2
+            
         result.append(line)
         y += 2
-    return result
+    return (result)
+
 
 def short_way(grid: list[list[int]], start_point: tuple[int, int]) -> str:
     letters = {(-2, 0): "N", (2, 0): "S", (0, 2): "E", (0, -2): "W"}
@@ -39,7 +50,6 @@ def short_way(grid: list[list[int]], start_point: tuple[int, int]) -> str:
     current_y = current_y*2 + 1
     current_x = current_x*2 + 1
     visited: set[tuple[int, int]] = {(current_y, current_x)}
-    print(visited)
 
     while grid[current_y][current_x] not in (9, 99):
         for (dy, dx), letter in letters.items():
@@ -56,12 +66,8 @@ def short_way(grid: list[list[int]], start_point: tuple[int, int]) -> str:
                 visited.add((next_y, next_x))
                 current_y, current_x = next_y, next_x
                 result += letter
-                print(result)
                 break
-        
-    print(result)
     return result
-
 
 
 def make_file(
@@ -73,4 +79,4 @@ def make_file(
     result.append(f"{exit_point[0]},{exit_point[1]}")
     result.append(short_way(grid, start_point))
 
-    return result
+    return (result)

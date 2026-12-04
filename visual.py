@@ -7,6 +7,7 @@ END = "\033[41m  \033[0m"
 SHORT = ["\033[40m  \033[0m", "\033[46m  \033[0m"]
 LOGO = "\033[43m  \033[0m"
 
+
 def frame_render(
         maze: list[list[int]],  messages: list[str] | None = None,
         first_frame: bool = False) -> None:

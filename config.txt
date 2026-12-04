@@ -6,4 +6,5 @@ OUTPUT_FILE=maze.txt
 PERFECT=True
 DELAY=0.02
 ALGORITHM=Kruskal
+SEED=123
 # Kruskal or BTA

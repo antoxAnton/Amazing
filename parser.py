@@ -21,6 +21,7 @@ class Params(Enum):
     DELAY = "DELAY"
     ALGORTHM = "ALGORITHM"
 
+
 class Parameters(BaseModel):
     width: int = Field(ge=2)
     height: int = Field(ge=2)
@@ -50,6 +51,7 @@ class Parameters(BaseModel):
             raise ValueError("Type of algorith, if not None, must be 'BTA' or Kruskal")
         
         return self
+
 
 def fill_values(reading: str) -> Parameters:
     result = reading.splitlines()
@@ -90,6 +92,7 @@ def fill_values(reading: str) -> Parameters:
     # print(maze)
     return Parameters.model_validate(data_to_check)
 
+
 def read_file() -> Parameters:
 # Default use of config.txt if no file provided
     if (len(sys.argv) == 1):
@@ -103,6 +106,7 @@ def read_file() -> Parameters:
             print(e)
             exit(1)
 
+
 # File name provided:
     elif (len(sys.argv) != 2):
         print("Usage: *.txt <file> as config file")
@@ -112,10 +116,10 @@ def read_file() -> Parameters:
             with open(sys.argv[1], 'r') as stream:
                 reading = stream.read()
         except FileNotFoundError as e:
-            print(e)
+            print(f"{e} \n Exiting...")
             exit(1)
         except PermissionError as e:
-            print(e)
+            print(f"{e} \n Exiting...")
             exit(1)
         #return fill_values(reading)
     try:
@@ -125,7 +129,3 @@ def read_file() -> Parameters:
         exit(1)
     # print(result)
     return(result)
-
-
-# if __name__ == "__main__":
-#     read_file()

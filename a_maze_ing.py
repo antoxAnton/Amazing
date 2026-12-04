@@ -5,11 +5,13 @@ import exporter
 import time
 from typing import Any
 
+
 def print_grid(grid: list[list[int]]) -> None:
     """Debugging function"""
 
     for x in range(0,len(grid)):
         print(grid[x])
+
 
 def test_placing_logo(grid: list[list[int]]) -> list[int]:
     """This function will try to put logo, without doing it, to check if it falling on exit/entry coordinats"""
@@ -78,6 +80,7 @@ def build_logo(grid: list[list[int]]) -> list[list[int]]:
     # print_grid(grid)
     return grid
 
+
 def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -> Any:
     """Creating grid with parametrs from config.txt, all the board are wallls"""
     
@@ -96,6 +99,7 @@ def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -
 
     return (grid, message)
 
+
 def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> list[list[int]]:
     """Marking Entry and Exit point on Maze board, by 3 - Entry, 9 - Exit"""
     
@@ -104,6 +108,7 @@ def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> l
     y, x = exit
     grid[y][x] = 9
     return grid
+
 
 def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
     """Running in maze, based on path from Stack(map for short path) and marking each cell with 8 for future visualization"""
@@ -120,6 +125,7 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
 
         grid[y][x] = 8
     return grid
+
 
 def build_perfect_maze(
         grid: list[list[int]], start: list[int], delay: float,
@@ -161,6 +167,7 @@ def build_perfect_maze(
         else:
             stack.pop()
     return grid
+
 
 def build_packman_style(
         grid: list[list[int]], start: list[int], delay: float,
@@ -222,6 +229,7 @@ def build_packman_style(
         visual.frame_render(grid, messages)   # visualising current frame
         time.sleep(delay)
     return grid
+
 
 def break_the_walls(
         grid: list[list[int]], rng: random.Random, delay: float,
@@ -294,6 +302,7 @@ def kruskal_algorithm(
 
     return grid
 
+
 from collections import deque
 
 def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
@@ -346,7 +355,6 @@ def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
     grid = run_short_way(grid, shortest_stack)
     return (grid, message)
 
-
     
 def grid_repair(grid: list[list[int]]) -> list[list[int]]:
     """ After manipulations on the grid, bring it again to 1, 0 view """
@@ -358,6 +366,46 @@ def grid_repair(grid: list[list[int]]) -> list[list[int]]:
     return grid
 
 
+def validate_maze(grid: list[list[int]]) -> str:
+    # Stop at len - 5 so cy + 4 and cx + 4 never go out of bounds
+    for cy in range(1, len(grid) - 5, 2):
+        for cx in range(1, len(grid) - 5, 2):
+            if (
+                grid[cy][cx] not in (1, 42)
+                and grid[cy][cx + 1] not in (1, 42)
+                and grid[cy][cx + 2] not in (1, 42)
+                and grid[cy][cx + 3] not in (1, 42)
+                and grid[cy][cx + 4] not in (1, 42)
+                # Row 1 (cy + 1)
+                and grid[cy + 1][cx] not in (1, 42)
+                and grid[cy + 1][cx + 1] not in (1, 42)
+                and grid[cy + 1][cx + 2] not in (1, 42)
+                and grid[cy + 1][cx + 3] not in (1, 42)
+                and grid[cy + 1][cx + 4] not in (1, 42)
+                # Row 2 (cy + 2)
+                and grid[cy + 2][cx] not in (1, 42)
+                and grid[cy + 2][cx + 1] not in (1, 42)
+                and grid[cy + 2][cx + 2] not in (1, 42)
+                and grid[cy + 2][cx + 3] not in (1, 42)
+                and grid[cy + 2][cx + 4] not in (1, 42)
+                # Row 3 (cy + 3)
+                and grid[cy + 3][cx] not in (1, 42)
+                and grid[cy + 3][cx + 1] not in (1, 42)
+                and grid[cy + 3][cx + 2] not in (1, 42)
+                and grid[cy + 3][cx + 3] not in (1, 42)
+                and grid[cy + 3][cx + 4] not in (1, 42)
+                # Row 4 (cy + 4)
+                and grid[cy + 4][cx] not in (1, 42)
+                and grid[cy + 4][cx + 1] not in (1, 42)
+                and grid[cy + 4][cx + 2] not in (1, 42)
+                and grid[cy + 4][cx + 3] not in (1, 42)
+                and grid[cy + 4][cx + 4] not in (1, 42)
+            ):
+                return "Invalid"
+
+    return "Valid"
+
+
 def write_to_file(hexa: list[str], file_name: str) -> None:
     with open(file_name, 'w') as stream:
         for line in hexa:
@@ -366,25 +414,32 @@ def write_to_file(hexa: list[str], file_name: str) -> None:
 if __name__ == "__main__":
     while True:
         params = parser.read_file()
-        # print(params)
         x, y = params.entry
         start_point = [y*2 + 1, x*2 + 1]
         x, y = params.exit
         exit_point = [y*2 + 1, x*2 + 1]
         messages: list[str] = []
-        grid, message = grid_generator(params.width, params.height, start_point, exit_point)
+        grid, message = grid_generator(params.width, params.height,
+                                       start_point, exit_point)
         messages.append(message)
         if params.algorithm == "Kruskal":
-            grid = kruskal_algorithm(grid, start_point, exit_point, params.delay, message, params.seed)
+            if params.perfect is True:
+                grid = kruskal_algorithm(grid, start_point, exit_point,
+                                         params.delay, message, params.seed)
+            else:
+                grid = build_packman_style(grid, start_point, params.delay,
+                                           message, params.seed)
         if params.algorithm == "BTA" or params.algorithm == None:
             if params.perfect is True:
-                grid = build_perfect_maze(grid, start_point, params.delay, message, params.seed)
+                grid = build_perfect_maze(grid, start_point, params.delay,
+                                          message, params.seed)
             else:
-                grid = build_packman_style(grid, start_point, params.delay, message, params.seed)
-        # print_grid(grid)
+                grid = build_packman_style(grid, start_point, params.delay,
+                                           message, params.seed)
         grid, message = find_short_way(grid, start_point)
+        messages.append(message)
+        message = validate_maze(grid)
         messages.append(message)
         hexa = exporter.make_file(grid, params.entry, params.exit)
         write_to_file(hexa, params.output_file)
-    # print(hexa)
         visual.visual_generator(grid, messages)
