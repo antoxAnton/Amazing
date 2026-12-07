@@ -1,4 +1,6 @@
 import os
+import time
+import a_maze_ing
 
 COLORS = ["\033[47m  \033[0m", "\033[44m  \033[0m", "\033[42m  \033[0m"]
 EMPTY = "\033[40m  \033[0m"
@@ -6,6 +8,24 @@ START = "\033[45m  \033[0m"
 END = "\033[41m  \033[0m"
 SHORT = ["\033[40m  \033[0m", "\033[46m  \033[0m"]
 LOGO = "\033[43m  \033[0m"
+
+def build_maze(grid: list[list[int]], start: list[int], delay: float, message: str | None = None, seed: str | None = None) -> list[list[int]]:
+    messages = ["Loading..."]
+    if message:
+        messages.append(message)
+    for current_grid in a_maze_ing.build_perfect_maze_steps(grid, start, seed):
+        frame_render(current_grid, messages)   # visualising current frame
+        time.sleep(delay)
+    return grid
+
+def build_packman(grid: list[list[int]], start: list[int], delay: float, message: str | None = None, seed: str | None = None) -> list[list[int]]:
+    messages = ["Loading..."]
+    if message:
+        messages.append(message)
+    for current_grid in a_maze_ing.build_packman_style_steps(grid, start, seed):
+        frame_render(current_grid, messages)   # visualising current frame
+        time.sleep(delay)
+    return grid
 
 
 def frame_render(

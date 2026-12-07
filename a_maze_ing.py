@@ -3,7 +3,7 @@ import visual
 import parser
 import exporter
 import time
-from typing import Any
+from typing import Any, Iterator
 
 
 def print_grid(grid: list[list[int]]) -> None:
@@ -95,7 +95,7 @@ def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -
         message = ("The size of maze is small, for printing logo. " \
                 "Generating, without Logo...")
 
-    visual.frame_render(grid, first_frame=True)     # visualising first frame
+    # visual.frame_render(grid, first_frame=True)     # visualising first frame
 
     return (grid, message)
 
@@ -127,10 +127,11 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
     return grid
 
 
-def build_perfect_maze(
-        grid: list[list[int]], start: list[int], delay: float,
-        message: str | None = None, seed: str | None = None) -> list[list[int]]:
+def build_perfect_maze_steps(
+        grid: list[list[int]], start: list[int], seed: str | None = None
+        ) -> Iterator[list[list[int]]]:
     """Backtracker algorithm. Building maze without closed loops, with dead-ends"""
+    """Step-by-step function, by using yield. Must be called with next() or in 'for' loop"""
 
     if seed is None:
         rng = random.Random()
@@ -151,28 +152,29 @@ def build_perfect_maze(
                 available_neighbors.append((checked_y, checked_x, y // 2, x // 2))
         if available_neighbors:
             new_y, new_x, wall_y, wall_x = rng.choice(available_neighbors)
-            if grid[new_y][new_x] == 9:
-                grid[new_y][new_x] = 99
-            else:
-                grid[new_y][new_x] = 0
+            grid[new_y][new_x] = 99 if grid[new_y][new_x] == 9 else 0
             stack.append((new_y, new_x))
-
-            messages = ["Loading..."]
-            if message:
-                messages.append(message)
-            visual.frame_render(grid, messages)   # visualising current frame
-            time.sleep(delay)
-                
             grid[current_y + wall_y][current_x + wall_x] = 0
+            yield grid
         else:
             stack.pop()
+
+def build_perfect_maze(
+        grid: list[list[int]], start: list[int], seed: str | None = None
+        ) -> list[list[int]]:
+    """Main, instant, generator of Perfect maze, that runs step-by-step function,
+      without rendering it"""
+    
+    for _ in build_perfect_maze_steps(grid, start, seed):
+        pass
     return grid
 
-
-def build_packman_style(
-        grid: list[list[int]], start: list[int], delay: float,
-        message: str | None = None, seed: str | None = None
-        ) -> list[list[int]]:
+def build_packman_style_steps(
+        grid: list[list[int]], start: list[int], seed: str | None = None
+        ) -> Iterator[list[list[int]]]:
+        # grid: list[list[int]], start: list[int], delay: float,
+        # message: str | None = None, seed: str | None = None
+        #) -> list[list[int]]:
     """Backtracker algorithm. Building Maze without dead-ends"""
 
     if seed is None:
@@ -222,12 +224,25 @@ def build_packman_style(
                 new_y, new_x = rng.choice(behind_wall)
                 grid[new_y][new_x] = 0
             stack.pop()
+        yield grid
         
-        messages = ["Loading..."]
-        if message:
-            messages.append(message)
-        visual.frame_render(grid, messages)   # visualising current frame
-        time.sleep(delay)
+        # messages = ["Loading..."]
+        # if message:
+        #     messages.append(message)
+        # visual.frame_render(grid, messages)   # visualising current frame
+        # time.sleep(delay)
+
+
+def build_packman_style(
+        grid: list[list[int]], start: list[int], delay: float,
+        message: str | None = None, seed: str | None = None
+        ) -> list[list[int]]:
+    """Main, instant, generator of Packman maze, that runs step-by-step function,
+          without rendering it"""
+    
+    for _ in build_packman_style_steps(grid, start, seed):
+        pass
+
     return grid
 
 
@@ -421,6 +436,8 @@ if __name__ == "__main__":
         messages: list[str] = []
         grid, message = grid_generator(params.width, params.height,
                                        start_point, exit_point)
+        visual.frame_render(grid, first_frame=True)     # visualising first frame
+
         messages.append(message)
         if params.algorithm == "Kruskal":
             if params.perfect is True:
@@ -431,10 +448,10 @@ if __name__ == "__main__":
                                            message, params.seed)
         if params.algorithm == "BTA" or params.algorithm == None:
             if params.perfect is True:
-                grid = build_perfect_maze(grid, start_point, params.delay,
-                                          message, params.seed)
+                grid = visual.build_maze(grid, start_point, params.delay, message, params.seed)
+                # grid = build_perfect_maze(grid, start_point, params.seed)
             else:
-                grid = build_packman_style(grid, start_point, params.delay,
+                grid = visual.build_packman(grid, start_point, params.delay,
                                            message, params.seed)
         grid, message = find_short_way(grid, start_point)
         messages.append(message)
