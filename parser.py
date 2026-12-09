@@ -19,7 +19,7 @@ class Params(Enum):
     PERFECT = "PERFECT"
     SEED = "SEED"
     DELAY = "DELAY"
-    ALGORTHM = "ALGORITHM"
+    ALGORITHM = "ALGORITHM"
 
 
 class Parameters(BaseModel):
@@ -33,7 +33,7 @@ class Parameters(BaseModel):
         Annotated[int, Field(ge=0, description="x_exit")],
         Annotated[int, Field(ge=0, description="y_exit")],
     ]
-    output_file: str
+    output_file: str = Field(min_length=1)
     perfect: bool
     seed: Optional[str] = None
     delay: float = Field(default=0.02, ge=0)
@@ -47,7 +47,7 @@ class Parameters(BaseModel):
             raise ValueError("Exit coordinats outside Maze borders")
         if self.entry == self.exit:
             raise ValueError("Entry and Exit coordinats are same")
-        if self.algorithm != None and (self.algorithm not in ("BTA", "Kruskal")):
+        if self.algorithm is not None and (self.algorithm not in ("BTA", "Kruskal")):
             raise ValueError("Type of algorith, if not None, must be 'BTA' or Kruskal")
         
         return self
@@ -57,7 +57,6 @@ def fill_values(reading: str) -> Parameters:
     result = reading.splitlines()
     parameters: dict[str, Any] = {}
     valid_keys = {p.value for p in Params}
-    print(result)   # <------
 
     for i in result:
         line = i.strip()
@@ -71,6 +70,8 @@ def fill_values(reading: str) -> Parameters:
 
         if key not in valid_keys:
             raise ValueError(f"Invalid key: '{key}' in line '{line}'")
+        if key in parameters:
+            raise ValueError(f"Duplicate key: '{key}'")
         parameters[key] = value
 
     # Check required keys exist before passing to Parameters
@@ -85,9 +86,9 @@ def fill_values(reading: str) -> Parameters:
         "output_file": parameters.get(Params.OUTPUT_FILE.value),
         "perfect": parameters.get(Params.PERFECT.value),
         "seed": parameters.get(Params.SEED.value) or None,
-        "algorithm": parameters.get(Params.ALGORTHM.value)
+        "algorithm": parameters.get(Params.ALGORITHM.value)
     }
-    if parameters.get(Params.DELAY.value):
+    if Params.DELAY.value in parameters:
         data_to_check["delay"] = parameters.get(Params.DELAY.value)
     # print(maze)
     return Parameters.model_validate(data_to_check)
@@ -106,7 +107,6 @@ def read_file() -> Parameters:
             print(e)
             exit(1)
 
-
 # File name provided:
     elif (len(sys.argv) != 2):
         print("Usage: *.txt <file> as config file")
@@ -115,17 +115,22 @@ def read_file() -> Parameters:
         try:
             with open(sys.argv[1], 'r') as stream:
                 reading = stream.read()
-        except FileNotFoundError as e:
+        except (FileNotFoundError, PermissionError,
+                IsADirectoryError, OSError) as e:
             print(f"{e} \n Exiting...")
             exit(1)
-        except PermissionError as e:
-            print(f"{e} \n Exiting...")
-            exit(1)
-        #return fill_values(reading)
     try:
         result = fill_values(reading)
-    except (ValueError, ValidationError) as e:
-        print(f"{e} \n ... Exiting")
+    except ValidationError as e:
+        for err in e.errors(include_url=False):
+            if (err["loc"]):
+                field = ".".join(str(x) for x in err["loc"])
+                print(f"Error in '{field}': {err['msg']}")
+            else:
+                print(err["msg"])
+        print("... Exiting")
         exit(1)
-    # print(result)
+    except ValueError as e:
+        print(f"Error: {e}\n... Exiting")
+        exit(1)
     return(result)
