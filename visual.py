@@ -1,6 +1,9 @@
-import os
-import time
-import a_maze_ing
+r"""Generate frames for 'video effects' and generate final frame with 'menu'.
+
+All visualisation uses 'escape code sequence - '\033',
+for changing style of appearance of output on the running code,
+and returning to default appearance right after it '\033[0m'.
+"""
 
 COLORS = ["\033[47m  \033[0m", "\033[44m  \033[0m", "\033[42m  \033[0m"]
 EMPTY = "\033[40m  \033[0m"
@@ -13,40 +16,46 @@ LOGO = "\033[43m  \033[0m"
 def frame_render(
         maze: list[list[int]],  messages: list[str] | None = None,
         first_frame: bool = False) -> None:
-    """Creates each time frame of maze, without Menu, to make an animation at the end"""
-    
+    """Create each frame of maze, without Menu.
+
+    Make an animation, by showing each frame one after another.
+    Each frame draws from the upper-left corner of screen,
+    except the very first one, which also cleans the screen before.
+    """
     color_idx = 0
     short_idx = 0
 
-    print("\033[2J\033[H", end="") if first_frame else print("\033[H", end="")  # \033[2J
+    print("\033[2J\033[H", end="") if first_frame else print("\033[H", end="")
     wall = COLORS[color_idx]
     short = SHORT[short_idx]
     for row in maze:
-        print("".join(
-            wall if cell == 1 else short if cell == 8 else LOGO if cell == 42 else EMPTY
-            for cell in row))
+        print(
+            "".join(wall if cell == 1 else short if cell == 8
+                    else LOGO if cell == 42 else EMPTY for cell in row)
+            )
     if messages:
         for sms in messages:
             if sms:
                 print(sms)
-    
 
-def visual_generator(maze: list[list[int]], messages: list[str] | None = None) -> None:
-    """ Generating last frame, that will be static and will wait for input"""
 
+def visual_generator(maze: list[list[int]],
+                     messages: list[str] | None = None) -> None:
+    """Generating last frame with menu."""
     color_idx = 0
     short_idx = 0
     while True:
     # 1. Clear terminal and move cursor to top-left
-        print("\033[2J\033[H", end="")  # \033[2J
-
-    # 2. Print the maze grid line by line (1 = wall, 0 = path, 2 = start, 3 = end)
+        print("\033[2J\033[H", end="")
+    # 2. Print the maze line by line (1 = wall, 0 = path, 2 = start, 3 = end)
         wall = COLORS[color_idx]
         short = SHORT[short_idx]
         for row in maze:
-            print("".join(
-                wall if cell == 1 else START if cell == 3 else END if cell == 9 else short if cell == 8 else LOGO if cell == 42 else EMPTY
-                for cell in row))
+            print(
+                "".join(wall if cell == 1 else START if cell == 3
+                        else END if cell == 9 else short if cell == 8
+                        else LOGO if cell == 42 else EMPTY for cell in row)
+                )
         if messages:
             for sms in messages:
                 if sms:
@@ -58,7 +67,6 @@ def visual_generator(maze: list[list[int]], messages: list[str] | None = None) -
         print("3. Rotate the wall colours")
         print("4. Quit")
         choice = input("Choice? (1-4): ").strip()
-
         if choice == "1":
             break
         if choice == "2":

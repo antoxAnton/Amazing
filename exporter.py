@@ -1,17 +1,9 @@
-from typing import Any
-
-
-def print_grid(grid: list[list[int]]) -> None:
-    """Debugging function"""
-
-    for x in range(0,len(grid)):
-        print(grid[x])
+"""Create all necessary outputs for the output file."""
 
 
 def check_walls(grid: list[list[int]], x: int, y: int) -> str:
+    """Create a hexadecimal representation of a cell based on its walls."""
     value = 0
-    sms = "valid"
-    # print(f"position checked {x},{y}")
     if grid[y - 1][x] == 1:
         value = value | 1
     if grid[y][x + 1] == 1:
@@ -25,6 +17,7 @@ def check_walls(grid: list[list[int]], x: int, y: int) -> str:
 
 
 def maze_to_hex(grid: list[list[int]]) -> list[str]:
+    """Create a hexadecimal representation of each cell in a maze."""
     width = len(grid[0])
     height = len(grid)
     result: list[str] = []
@@ -34,16 +27,16 @@ def maze_to_hex(grid: list[list[int]]) -> list[str]:
         line: str = ""
         x = 1
         while x < width:
-            hexa = check_walls(grid, x ,y)
+            hexa = check_walls(grid, x, y)
             line = line + hexa
             x += 2
-            
         result.append(line)
         y += 2
     return (result)
 
 
 def short_way(grid: list[list[int]], start_point: tuple[int, int]) -> str:
+    """Create the shortest-path string with directions for each step."""
     letters = {(-2, 0): "N", (2, 0): "S", (0, 2): "E", (0, -2): "W"}
     result = ""
     current_x, current_y = start_point
@@ -57,7 +50,6 @@ def short_way(grid: list[list[int]], start_point: tuple[int, int]) -> str:
             wall_x = current_x + dx // 2
             next_y = current_y + dy
             next_x = current_x + dx
-
             if (
                 grid[wall_y][wall_x] == 8
                 and (next_y, next_x) not in visited
@@ -71,12 +63,12 @@ def short_way(grid: list[list[int]], start_point: tuple[int, int]) -> str:
 
 
 def make_file(
-        grid: list[list[int]], start_point: tuple[int,int],
-        exit_point: tuple[int,int]
+        grid: list[list[int]], start_point: tuple[int, int],
+        exit_point: tuple[int, int]
         ) -> list[str]:
+    """Create the final required output before writing it to a file."""
     result = maze_to_hex(grid)
     result.append(f"\n{start_point[0]},{start_point[1]}")
     result.append(f"{exit_point[0]},{exit_point[1]}")
     result.append(short_way(grid, start_point))
-
     return (result)

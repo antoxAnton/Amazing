@@ -1,27 +1,12 @@
 NAME := a_maze_ing.py
 PKG_DIR := mazegen
 
-ifdef VIRTUAL_ENV
-    VENV := $(VIRTUAL_ENV)
-else
-    VENV := test
-endif
-
-PYTHON := $(VENV)/bin/python
+PYTHON := python3
 PIP := $(PYTHON) -m pip
 
 .PHONY: install build run debug clean fclean lint lint-strict
 
 install:
-ifndef VIRTUAL_ENV
-	@if [ ! -d "$(VENV)" ]; then \
-		echo "Creating virtual environment: $(VENV)"; \
-		python3 -m venv $(VENV); \
-	fi
-else
-	@echo "Using active virtual environment: $(VENV)"
-endif
-	$(PYTHON) -m ensurepip --upgrade
 	$(PIP) install --upgrade pip
 	$(PIP) install pydantic flake8 mypy build
 	$(PIP) install -e ./$(PKG_DIR)
@@ -44,12 +29,11 @@ clean:
 
 fclean: clean
 	rm -f *.whl
-	rm -rf $(VENV)
 
 lint:
-	$(PYTHON) -m flake8 --exclude=$(VENV),build,dist,.git .
-	$(PYTHON) -m mypy --exclude $(VENV) . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(PYTHON) -m flake8 --exclude=build,dist,.git .
+	$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	$(PYTHON) -m flake8 --exclude=$(VENV),build,dist,.git .
-	$(PYTHON) -m mypy --exclude $(VENV) . --strict
+	$(PYTHON) -m flake8 --exclude=build,dist,.git .
+	$(PYTHON) -m mypy . --strict

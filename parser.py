@@ -1,3 +1,5 @@
+"""Take values of parameters from file, check their validity."""
+
 import sys
 from enum import Enum
 from typing import Annotated, Optional, Any
@@ -7,7 +9,7 @@ try:
 except ModuleNotFoundError as e:
     print(f"{e}. To install missing module enter:\n pip install pydantic ")
     print("...exiting program")
-    exit(1)
+    sys.exit(1)
 
 
 class Params(Enum):
@@ -23,6 +25,7 @@ class Params(Enum):
 
 
 class Parameters(BaseModel):
+    """Validate parameters and enforce minimum requirements using Pydantic."""
     width: int = Field(ge=2)
     height: int = Field(ge=2)
     entry: tuple[
@@ -42,18 +45,20 @@ class Parameters(BaseModel):
     @model_validator(mode="after")
     def basic_rules(self) -> "Parameters":
         if self.entry[0] >= self.width or self.entry[1] >= self.height:
-            raise ValueError("Entry coordinats outside Maze borders")
+            raise ValueError("Entry coordinates outside Maze borders")
         if self.exit[0] >= self.width or self.exit[1] >= self.height:
-            raise ValueError("Exit coordinats outside Maze borders")
+            raise ValueError("Exit coordinates outside Maze borders")
         if self.entry == self.exit:
-            raise ValueError("Entry and Exit coordinats are same")
-        if self.algorithm is not None and (self.algorithm not in ("BTA", "Kruskal")):
-            raise ValueError("Type of algorith, if not None, must be 'BTA' or Kruskal")
-        
+            raise ValueError("Entry and Exit coordinates are same")
+        if self.algorithm is not None and (
+                self.algorithm not in ("BTA", "Kruskal")):
+            raise ValueError(
+                "Type of algorithm, if not None, must be 'BTA' or 'Kruskal'")
         return self
 
 
 def fill_values(reading: str) -> Parameters:
+    """Map parsed values from the file into their corresponding fields."""
     result = reading.splitlines()
     parameters: dict[str, Any] = {}
     valid_keys = {p.value for p in Params}
@@ -77,7 +82,7 @@ def fill_values(reading: str) -> Parameters:
     # Check required keys exist before passing to Parameters
     entry_raw = parameters.get(Params.ENTRY.value)
     exit_raw = parameters.get(Params.EXIT.value)
-                    
+
     data_to_check: dict[str, Any] = {
         "width": parameters.get(Params.WIDTH.value),
         "height": parameters.get(Params.HEIGHT.value),
@@ -90,27 +95,32 @@ def fill_values(reading: str) -> Parameters:
     }
     if Params.DELAY.value in parameters:
         data_to_check["delay"] = parameters.get(Params.DELAY.value)
-    # print(maze)
     return Parameters.model_validate(data_to_check)
 
 
 def read_file() -> Parameters:
-# Default use of config.txt if no file provided
+    """Read the configuration file and send its contents for validation.
+
+    By default, if no file is mentioned when calling the program,
+    it will try to open 'config.txt'. If the file does not exist,
+    an exception is handled and the program exits. A custom filename can
+    be provided as a command-line argument.
+    """
     if (len(sys.argv) == 1):
         try:
             with open("config.txt", 'r') as stream:
                 reading = stream.read()
         except FileNotFoundError as e:
             print(f"No <file_name> provided, a default: {e}")
-            exit(1)
+            sys.exit(1)
         except PermissionError as e:
             print(e)
-            exit(1)
+            sys.exit(1)
 
-# File name provided:
+    # File name provided:
     elif (len(sys.argv) != 2):
         print("Usage: *.txt <file> as config file")
-        exit(1)
+        sys.exit(1)
     else:
         try:
             with open(sys.argv[1], 'r') as stream:
@@ -118,7 +128,7 @@ def read_file() -> Parameters:
         except (FileNotFoundError, PermissionError,
                 IsADirectoryError, OSError) as e:
             print(f"{e} \n Exiting...")
-            exit(1)
+            sys.exit(1)
     try:
         result = fill_values(reading)
     except ValidationError as e:
@@ -129,8 +139,8 @@ def read_file() -> Parameters:
             else:
                 print(err["msg"])
         print("... Exiting")
-        exit(1)
+        sys.exit(1)
     except ValueError as e:
         print(f"Error: {e}\n... Exiting")
-        exit(1)
+        sys.exit(1)
     return(result)

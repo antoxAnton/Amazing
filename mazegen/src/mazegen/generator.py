@@ -1,17 +1,29 @@
+"""Two Algorithms, Three Generators, One Validator, And short way searcher.
+
+Two algorithms for creating maze. Backtracking Algorithm 'BTA' and Kruskal
+algorithm. Both create 'Perfect Maze' - no loops. Pack-man style maze
+is created based on the 'BTA' model.
+"""
+
 import random
+from collections import deque
 from typing import Any, Iterator
 
 
 def test_placing_logo(grid: list[list[int]]) -> list[int]:
-    """This function will try to put logo, without doing it, to check if it falling on exit/entry coordinats"""
+    """Try to put logo, to see if there are any Entrance/Exit points.
 
+    It will move logo one step to the right and/or one step down
+    until there is free space for a logo or
+    until there is no space on the grid.
+    """
     shifting = [0, 0]
     flag = True
     while flag:
         flag = False
         height = len(grid) if len(grid) % 2 == 0 else (len(grid) - 1)
         width = len(grid[0]) if len(grid[0]) %2 == 0 else (len(grid[0]) - 1)
-            
+
         width_center = width // 2 if (width // 2) % 2 != 0 else (width // 2 + 1)
         height_center = height // 2 if (height // 2) % 2 != 0 else (height // 2 + 1)
         width_center += shifting[0]
@@ -22,7 +34,7 @@ def test_placing_logo(grid: list[list[int]]) -> list[int]:
         if grid[center[1]][center[0] - 4] in (3, 9):
             flag = True
             shifting[1] += 2
-        
+
         for i in range(center[1] - 4, center[1] + 2, 2):
             if grid[i][center[0] - 6] in (3, 9) or grid[i + 4][center[0] - 2] in (3, 9):
                 flag = True
@@ -31,7 +43,7 @@ def test_placing_logo(grid: list[list[int]]) -> list[int]:
         if grid[center[1]-2][center[0] + 6] in (3, 9) or grid[center[1]+2][center[0] + 2] in (3, 9):
             flag = True
             shifting[0] += 2
-        
+
         for i in range(center[0] + 2, center[0] + 8, 2):
             if grid[center[1]-4][i] in (3, 9) or grid[center[1]][i] in (3, 9) or grid[center[1]+4][i] in (3, 9):
                 flag = True
@@ -40,20 +52,19 @@ def test_placing_logo(grid: list[list[int]]) -> list[int]:
     return shifting
 
 
-def build_logo(grid: list[list[int]]) -> list[list[int]]:
-    """Creating logo function"""
-
+def build_logo(grid: list[list[int]]) -> Any:
+    """Create a logo '42'."""
     test = test_placing_logo(grid)
     height = len(grid) if len(grid) % 2 == 0 else (len(grid) - 1)
     width = len(grid[0]) if len(grid[0]) %2 == 0 else (len(grid[0]) - 1)
-    
+
     width_center = width // 2 if (width // 2) % 2 != 0 else (width // 2 + 1)
     height_center = height // 2 if (height // 2) % 2 != 0 else (height // 2 + 1)
     center = [width_center, height_center]
     center[0] += test[0]
     center[1] += test[1]
     if center[0] + 9 > len(grid[0]) or center[1] + 7 > len(grid):
-        return grid
+        return ("Logo outside borders, beacause of Entry/Exit point", grid)
     grid[center[1]][center[0] - 4] = 42
     for i in range(center[1] - 4, center[1] + 2, 2):
         grid[i][center[0] - 6] = 42
@@ -65,33 +76,36 @@ def build_logo(grid: list[list[int]]) -> list[list[int]]:
         grid[center[1]-4][i] = 42
         grid[center[1]][i] = 42
         grid[center[1]+4][i] = 42
-
-    # print_grid(grid)
-    return grid
+    return None, grid
 
 
 def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -> Any:
-    """Creating grid with parametrs from config.txt, all the board are wallls"""
-    
+    """Create a grid with the required parameters.
+
+    A wall is not counted as a cell when presented visually
+    or when maze parameters are saved to a file.
+    To build a maze and represent each wall as '1', we need 'size' * 2 + 1
+    cells (each corridor is a cell with adjacent walls plus outer borders).
+    """
+
     message: str | None = None
     width = width * 2 + 1
     height = height * 2 + 1
     grid = [[1] * width for _ in range(height)]
     grid = set_start_end(grid, start, exit)
     if width > 9 * 2 + 1 and height > 7 * 2 + 1:
-        grid = build_logo(grid)
+        message, grid = build_logo(grid)
     else:
-        message = ("The size of maze is small, for printing logo. " \
-                "Generating, without Logo...")
-
-    # visual.frame_render(grid, first_frame=True)     # visualising first frame
-
+        message = (
+            "The size of maze is small, for printing logo."
+            "Generating, without Logo...")
     return (grid, message)
 
 
-def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> list[list[int]]:
-    """Marking Entry and Exit point on Maze board, by 3 - Entry, 9 - Exit"""
-    
+def set_start_end(grid: list[list[int]], start: list[int],
+                  exit: list[int]) -> list[list[int]]:
+    """Mark Entry and Exit point on Maze board, by 3 - Entry, 9 - Exit."""
+
     y, x = start
     grid[y][x] = 3
     y, x = exit
@@ -99,12 +113,16 @@ def set_start_end(grid: list[list[int]], start: list[int], exit: list[int]) -> l
     return grid
 
 
-
 def build_perfect_maze_steps(
-        grid: list[list[int]], start: list[int], seed: str | None = None
+        grid: list[list[int]], seed: str | None = None
         ) -> Iterator[list[list[int]]]:
-    """Backtracker algorithm. Building maze without closed loops, with dead-ends"""
-    """Step-by-step function, by using yield. Must be called with next() or in 'for' loop"""
+    """Build a 'BTA' maze without closed loops and with dead-ends.
+
+    Step-by-step generator using yield; must be called with next() or a loop.
+    Start from the initial point and proceed in a random direction from all
+    available options. If no directions are available, backtrack one step
+    and try the remaining directions from there.
+    """
 
     if seed is None:
         rng = random.Random()
@@ -112,7 +130,7 @@ def build_perfect_maze_steps(
         rng = random.Random(seed)
     start = [1, 1]
     grid[1][1] = 0
-    stack = [tuple(start)]                             # --> start for building
+    stack = [tuple(start)]
     directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
     while stack:
         current_y, current_x = stack[-1]
@@ -120,7 +138,11 @@ def build_perfect_maze_steps(
         for y, x in directions:
             checked_x = x + current_x
             checked_y = y + current_y
-            if len(grid) > checked_y > 0 and len(grid[0]) > checked_x > 0 and (grid[checked_y][checked_x] in (1, 9, 3)):
+            if (
+                len(grid) > checked_y > 0
+                and len(grid[0]) > checked_x > 0
+                and (grid[checked_y][checked_x] in (1, 9, 3))
+            ):
                 available_neighbors.append((checked_y, checked_x, y // 2, x // 2))
         if available_neighbors:
             new_y, new_x, wall_y, wall_x = rng.choice(available_neighbors)
@@ -131,21 +153,24 @@ def build_perfect_maze_steps(
         else:
             stack.pop()
 
+
 def build_perfect_maze(
-        grid: list[list[int]], start: list[int], seed: str | None = None
-        ) -> list[list[int]]:
-    """Main, instant, generator of Perfect maze, that runs step-by-step function,
-      without rendering it"""
+        grid: list[list[int]], seed: str | None = None) -> list[list[int]]:
+    """Generate a complete perfect maze immediately without rendering."""
     
-    for _ in build_perfect_maze_steps(grid, start, seed):
+    for _ in build_perfect_maze_steps(grid, seed):
         pass
     return grid
 
 
 def build_packman_style_steps(
-        grid: list[list[int]], start: list[int], seed: str | None = None
+        grid: list[list[int]], seed: str | None = None
         ) -> Iterator[list[list[int]]]:
-    """Backtracker algorithm. Building Maze without dead-ends"""
+    """Build a maze without dead-ends using a modified backtracker algorithm.
+
+    Follow the standard 'BTA' path until there are no possibilities for the next
+    step, then break a random wall to connect the dead-end into a corridor.
+    """
 
     if seed is None:
         rng = random.Random()
@@ -189,7 +214,8 @@ def build_packman_style_steps(
                 new_y, new_x = rng.choice(behind_wall)
                 grid[new_y][new_x] = 0
 
-    # To test 'validation function uncomment here, and comment 'if' before
+            # To test 'validation function uncomment here,
+            # and comment 'if' before
             # if len(closed_walls) == 2 and len(behind_wall) > 0:
             #     for new_y, new_x in (behind_wall):
             #         grid[new_y][new_x] = 0
@@ -198,22 +224,20 @@ def build_packman_style_steps(
 
 
 def build_packman_style(
-        grid: list[list[int]], start: list[int], seed: str | None = None
-        ) -> list[list[int]]:
-    """Main, instant, generator of Packman maze, that runs step-by-step function,
-          without rendering it"""
-    
-    for _ in build_packman_style_steps(grid, start, seed):
+        grid: list[list[int]], seed: str | None = None) -> list[list[int]]:
+    """Generate a complete Pac-Man-style maze immediately without rendering."""
+    for _ in build_packman_style_steps(grid, seed):
         pass
-
     return grid
 
 
 def break_the_walls(
-        grid: list[list[int]], rng: random.Random, walls: set[tuple]
+        grid: list[list[int]], rng: random.Random, walls: set[tuple[int, int]]
         ) -> Iterator[list[list[int]]]:
-    """Breaking walls, to create "common areas" of future Maze"""
+    """Break walls to merge separate regions of the maze.
 
+    Helper function for Kruskal's algorithm.
+    """
     wall_list = sorted(walls)   # 1. Convert set -> sorted list
     rng.shuffle(wall_list) 
     for wall_y, wall_x in wall_list:
@@ -222,15 +246,19 @@ def break_the_walls(
                 continue
             else:
                 grid[wall_y][wall_x] = 0
-                minimum = min(grid[wall_y - 1][wall_x], grid[wall_y + 1][wall_x])
-                need_to_change = max(grid[wall_y - 1][wall_x], grid[wall_y + 1][wall_x])
+                minimum = min(
+                    grid[wall_y - 1][wall_x], grid[wall_y + 1][wall_x])
+                need_to_change = max(
+                    grid[wall_y - 1][wall_x], grid[wall_y + 1][wall_x])
         else:
             if grid[wall_y][wall_x - 1] == grid[wall_y][wall_x + 1]:
                 continue
             else:
                 grid[wall_y][wall_x] = 0
-                minimum = min(grid[wall_y][wall_x -1], grid[wall_y][wall_x + 1])
-                need_to_change = max(grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
+                minimum = min(
+                    grid[wall_y][wall_x -1], grid[wall_y][wall_x + 1])
+                need_to_change = max(
+                    grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
         
         for cy in range(1, len(grid) - 1, 2):
             for cx in range(1, len(grid[0]) - 1, 2):
@@ -240,13 +268,20 @@ def break_the_walls(
 
 
 def kruskal_algorithm_steps(
-        grid: list[list[int]], start: list[int], seed: str | None = None
+        grid: list[list[int]], seed: str | None = None
         ) -> Iterator[list[list[int]]]:
+    """Generate a 'Perfect' maze using Kruskal's algorithm.
+
+    Start with each corridor cell as an isolated room with its own ID.
+    Randomly destroy walls between rooms and merge their IDs.
+    If a wall separates two cells that already share the same ID, leave it
+    intact to avoid creating loops.
+    """
     if seed is None:
         rng = random.Random()
     else:
         rng = random.Random(seed)
-    walls: set[tuple] = set()
+    walls: set[tuple[int, int]] = set()
     index = 101
     for y in range(1, len(grid) - 1, 2):
         x = 1
@@ -262,7 +297,6 @@ def kruskal_algorithm_steps(
                 walls.add((y, x + 1))
             if y + 2 < len(grid) - 1 and grid[y + 2][x] != 42:
                 walls.add((y+1, x))
-#breaking the walls randomally
     yield from break_the_walls(grid, rng, walls)
     for cy in range(1, len(grid) - 1, 2):
         for cx in range(1, len(grid[0]) - 1, 2):
@@ -271,16 +305,17 @@ def kruskal_algorithm_steps(
 
 
 def kruskal_algorithm(
-        grid: list[list[int]], start: list[int], seed: str | None = None
-        ) -> list[list[int]]:
-    for _ in kruskal_algorithm_steps(grid, start, seed):
+        grid: list[list[int]], seed: str | None = None) -> list[list[int]]:
+    """Generate a complete Kruskal maze immediately without rendering."""
+    for _ in kruskal_algorithm_steps(grid, seed):
         pass
     return grid
 
 
-def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
-    """Running in maze, based on path from Stack(map for short path) and marking each cell with 8 for future visualization"""
-
+def run_short_way(
+        grid: list[list[int]], stack: list[tuple[int, int]]
+        ) -> list[list[int]]:
+    """Mark the shortest path from Entry to Exit on the maze grid with '8'."""
     for i in range(1, len(stack)):
         y, x = stack[i]
         if grid[y][x] not in (9, 99):
@@ -295,17 +330,13 @@ def run_short_way(grid: list[list[int]], stack: list[tuple]) -> list[list[int]]:
     return grid
 
 
-from collections import deque
-
 def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
-    """Finds the guaranteed shortest path using BFS (works for both perfect and loop mazes)."""
-
+    """Find the shortest path from Entry to Exit using BFS."""
     start_pos = (start[0], start[1])
     queue: deque[tuple[int, int]] = deque([start_pos])
     visited: set[tuple[int, int]] = {start_pos}
     parent: dict[tuple[int, int], tuple[int, int]] = {}
     directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
-
     exit_pos: tuple[int, int] | None = None
 
     while queue:
@@ -349,7 +380,7 @@ def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
 
 
 def validate_maze(grid: list[list[int]]) -> str:
-    """Validating maze, for 3 x 3 rooms, by checking existing or not walls, of all 3x3 possible rooms"""
+    """Validate that the maze contains no open 3 x 3 rooms."""
     for cy in range(1, len(grid) - 4, 2):
         for cx in range(1, len(grid) - 4, 2):
             if (
@@ -399,7 +430,7 @@ class MazeGenerator:
         self.messages: list[str] = []
 
     def generate_steps(self) -> Iterator[list[list[int]]]:
-        """Generates the maze immediately and solves the shortest path."""
+        """Yield each step of maze generation and shortest-path solving."""
         self.messages = []
         self.grid, message = grid_generator(
             self.width, self.height, self.entry, self.exit
@@ -407,14 +438,13 @@ class MazeGenerator:
         if message:
             self.messages.append(message)
         self.messages.append("Loading...")
-        print(self.messages)
         yield self.grid
         if not self.perfect:
-            yield from build_packman_style_steps(self.grid, self.entry, self.seed)
+            yield from build_packman_style_steps(self.grid, self.seed)
         elif self.algorithm == "Kruskal":
-            yield from kruskal_algorithm_steps(self.grid, self.entry, self.seed)
+            yield from kruskal_algorithm_steps(self.grid, self.seed)
         else:
-            yield from build_perfect_maze_steps(self.grid, self.entry, self.seed)
+            yield from build_perfect_maze_steps(self.grid, self.seed)
         self.messages.remove("Loading...")
         self.grid = set_start_end(self.grid, self.entry, self.exit)
         self.grid, message = find_short_way(self.grid, self.entry)
@@ -426,6 +456,7 @@ class MazeGenerator:
         yield self.grid
 
     def generate(self) -> list[list[int]]:
+        """Generate the maze immediately and solve the shortest path."""
         for _ in self.generate_steps():
             pass
         return self.grid
