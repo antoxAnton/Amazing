@@ -207,7 +207,8 @@ def build_packman_style_steps(
                 and len(grid[0]) > checked_x > 0
                 and (grid[checked_y][checked_x] in (1, 3, 9))
             ):
-                available_neighbors.append((checked_y, checked_x, y // 2, x // 2))
+                available_neighbors.append((checked_y, checked_x,
+                                            y // 2, x // 2))
         if available_neighbors:
             new_y, new_x, wall_y, wall_x = rng.choice(available_neighbors)
             grid[new_y][new_x] = 0
@@ -259,7 +260,7 @@ def break_the_walls(
     Helper function for Kruskal's algorithm.
     """
     wall_list = sorted(walls)   # 1. Convert set -> sorted list
-    rng.shuffle(wall_list) 
+    rng.shuffle(wall_list)
     for wall_y, wall_x in wall_list:
         if wall_y % 2 == 0:
             if grid[wall_y - 1][wall_x] == grid[wall_y + 1][wall_x]:
@@ -276,10 +277,9 @@ def break_the_walls(
             else:
                 grid[wall_y][wall_x] = 0
                 minimum = min(
-                    grid[wall_y][wall_x -1], grid[wall_y][wall_x + 1])
+                    grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
                 need_to_change = max(
                     grid[wall_y][wall_x - 1], grid[wall_y][wall_x + 1])
-        
         for cy in range(1, len(grid) - 1, 2):
             for cx in range(1, len(grid[0]) - 1, 2):
                 if grid[cy][cx] == need_to_change:
@@ -313,7 +313,7 @@ def kruskal_algorithm_steps(
                     index += 1
                 grid[y][x] = index
                 index += 1
-            if x + 2 < len(grid[0]) - 1 and grid [y][x+2] != 42:
+            if x + 2 < len(grid[0]) - 1 and grid[y][x+2] != 42:
                 walls.add((y, x + 1))
             if y + 2 < len(grid) - 1 and grid[y + 2][x] != 42:
                 walls.add((y+1, x))
@@ -454,7 +454,7 @@ class MazeGenerator:
                 algorithm not in ("BTA", "Kruskal")):
             raise ValueError(
                 "Type of algorithm, if not None, must be 'BTA' or 'Kruskal'")
-        
+
         self.width = width
         self.height = height
         self.entry = [entry[1] * 2 + 1, entry[0] * 2 + 1]
@@ -464,7 +464,6 @@ class MazeGenerator:
         self.algorithm = algorithm
         self.grid: list[list[int]] = []
         self.messages: list[str] = []
-        
 
     def generate_steps(self) -> Iterator[list[list[int]]]:
         """Yield each step of maze generation and shortest-path solving."""
