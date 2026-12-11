@@ -1,5 +1,5 @@
 NAME := a_maze_ing.py
-PKG_DIR := mazegen
+PKG_DIR := mazegen_pkg
 
 PYTHON := python3
 PIP := $(PYTHON) -m pip

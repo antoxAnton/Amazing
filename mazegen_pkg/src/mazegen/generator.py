@@ -22,10 +22,12 @@ def test_placing_logo(grid: list[list[int]]) -> list[int]:
     while flag:
         flag = False
         height = len(grid) if len(grid) % 2 == 0 else (len(grid) - 1)
-        width = len(grid[0]) if len(grid[0]) %2 == 0 else (len(grid[0]) - 1)
+        width = len(grid[0]) if len(grid[0]) % 2 == 0 else (len(grid[0]) - 1)
 
-        width_center = width // 2 if (width // 2) % 2 != 0 else (width // 2 + 1)
-        height_center = height // 2 if (height // 2) % 2 != 0 else (height // 2 + 1)
+        width_center = width // 2 if (width // 2) % 2 != 0 else (
+            width // 2 + 1)
+        height_center = height // 2 if (height // 2) % 2 != 0 else (
+            height // 2 + 1)
         width_center += shifting[0]
         height_center += shifting[1]
         center = (width_center, height_center)
@@ -36,16 +38,26 @@ def test_placing_logo(grid: list[list[int]]) -> list[int]:
             shifting[1] += 2
 
         for i in range(center[1] - 4, center[1] + 2, 2):
-            if grid[i][center[0] - 6] in (3, 9) or grid[i + 4][center[0] - 2] in (3, 9):
+            if (
+                grid[i][center[0] - 6] in (3, 9)
+                or grid[i + 4][center[0] - 2] in (3, 9)
+            ):
                 flag = True
                 shifting[0] += 2
 
-        if grid[center[1]-2][center[0] + 6] in (3, 9) or grid[center[1]+2][center[0] + 2] in (3, 9):
+        if (
+            grid[center[1]-2][center[0] + 6] in (3, 9)
+            or grid[center[1]+2][center[0] + 2] in (3, 9)
+        ):
             flag = True
             shifting[0] += 2
 
         for i in range(center[0] + 2, center[0] + 8, 2):
-            if grid[center[1]-4][i] in (3, 9) or grid[center[1]][i] in (3, 9) or grid[center[1]+4][i] in (3, 9):
+            if (
+                grid[center[1]-4][i] in (3, 9)
+                or grid[center[1]][i] in (3, 9)
+                or grid[center[1]+4][i] in (3, 9)
+            ):
                 flag = True
                 shifting[1] += 2
 
@@ -56,10 +68,11 @@ def build_logo(grid: list[list[int]]) -> Any:
     """Create a logo '42'."""
     test = test_placing_logo(grid)
     height = len(grid) if len(grid) % 2 == 0 else (len(grid) - 1)
-    width = len(grid[0]) if len(grid[0]) %2 == 0 else (len(grid[0]) - 1)
+    width = len(grid[0]) if len(grid[0]) % 2 == 0 else (len(grid[0]) - 1)
 
     width_center = width // 2 if (width // 2) % 2 != 0 else (width // 2 + 1)
-    height_center = height // 2 if (height // 2) % 2 != 0 else (height // 2 + 1)
+    height_center = height // 2 if (height // 2) % 2 != 0 else (
+        height // 2 + 1)
     center = [width_center, height_center]
     center[0] += test[0]
     center[1] += test[1]
@@ -79,7 +92,8 @@ def build_logo(grid: list[list[int]]) -> Any:
     return None, grid
 
 
-def grid_generator(width: int, height: int, start: list[int], exit: list[int]) -> Any:
+def grid_generator(width: int, height: int, start: list[int],
+                   exit: list[int]) -> Any:
     """Create a grid with the required parameters.
 
     A wall is not counted as a cell when presented visually
@@ -143,7 +157,8 @@ def build_perfect_maze_steps(
                 and len(grid[0]) > checked_x > 0
                 and (grid[checked_y][checked_x] in (1, 9, 3))
             ):
-                available_neighbors.append((checked_y, checked_x, y // 2, x // 2))
+                available_neighbors.append((checked_y, checked_x,
+                                            y // 2, x // 2))
         if available_neighbors:
             new_y, new_x, wall_y, wall_x = rng.choice(available_neighbors)
             grid[new_y][new_x] = 0
@@ -157,7 +172,7 @@ def build_perfect_maze_steps(
 def build_perfect_maze(
         grid: list[list[int]], seed: str | None = None) -> list[list[int]]:
     """Generate a complete perfect maze immediately without rendering."""
-    
+
     for _ in build_perfect_maze_steps(grid, seed):
         pass
     return grid
@@ -168,8 +183,9 @@ def build_packman_style_steps(
         ) -> Iterator[list[list[int]]]:
     """Build a maze without dead-ends using a modified backtracker algorithm.
 
-    Follow the standard 'BTA' path until there are no possibilities for the next
-    step, then break a random wall to connect the dead-end into a corridor.
+    Follow the standard 'BTA' path until there are no possibilities
+    for the next step, then break a random wall to connect the dead-end
+    into a corridor.
     """
 
     if seed is None:
@@ -186,7 +202,11 @@ def build_packman_style_steps(
         for y, x in directions:
             checked_x = x + current_x
             checked_y = y + current_y
-            if len(grid) > checked_y > 0 and len(grid[0]) > checked_x > 0 and (grid[checked_y][checked_x] in (1, 3, 9)):
+            if (
+                len(grid) > checked_y > 0
+                and len(grid[0]) > checked_x > 0
+                and (grid[checked_y][checked_x] in (1, 3, 9))
+            ):
                 available_neighbors.append((checked_y, checked_x, y // 2, x // 2))
         if available_neighbors:
             new_y, new_x, wall_y, wall_x = rng.choice(available_neighbors)
@@ -418,6 +438,22 @@ class MazeGenerator:
         seed: str | None = None,
         perfect: bool = True,
     ) -> None:
+        if width <= 1 or height <= 1:
+            raise ValueError("Size of maze must be bigger than 1 x 1")
+        if entry[0] < 0 or entry[1] < 0:
+            raise ValueError("Entry coordinates must be positive or 0")
+        if exit[0] < 0 or exit[1] < 0:
+            raise ValueError("Exit coordinates must be positive or 0")
+        if entry[0] >= width or entry[1] >= height:
+            raise ValueError("Entry coordinates outside Maze borders")
+        if exit[0] >= width or exit[1] >= height:
+            raise ValueError("Exit coordinates outside Maze borders")
+        if entry == exit:
+            raise ValueError("Entry and Exit coordinates are same")
+        if algorithm is not None and (
+                algorithm not in ("BTA", "Kruskal")):
+            raise ValueError(
+                "Type of algorithm, if not None, must be 'BTA' or 'Kruskal'")
         
         self.width = width
         self.height = height
@@ -428,9 +464,11 @@ class MazeGenerator:
         self.algorithm = algorithm
         self.grid: list[list[int]] = []
         self.messages: list[str] = []
+        
 
     def generate_steps(self) -> Iterator[list[list[int]]]:
         """Yield each step of maze generation and shortest-path solving."""
+
         self.messages = []
         self.grid, message = grid_generator(
             self.width, self.height, self.entry, self.exit

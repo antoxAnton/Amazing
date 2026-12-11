@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by <login1>.*
+*This project has been created as part of the 42 curriculum by akravche, teder .*
 
 # A-Maze-ing
 
@@ -81,9 +81,9 @@ The configuration file consists of `KEY=VALUE` pairs (one per line). Blank lines
 | `HEIGHT` | `int` | Yes | Logical height of the maze (`>= 2`). |
 | `ENTRY` | `int,int` | Yes | Starting coordinates `x,y` (must be within bounds). |
 | `EXIT` | `int,int` | Yes | Ending coordinates `x,y` (must be within bounds and differ from `ENTRY`). |
-| `OUTPUT_FILE` | `str` | Yes | Destination file path for the hexadecimal maze, entry and exit coordinats, and short-path output. |
+| `OUTPUT_FILE` | `str` | Yes | Destination file path for the hexadecimal maze, entry and exit coordinates, and shortest-path output. |
 | `PERFECT` | `bool` | Yes | `True` for a perfect maze (no loops); `False` for an imperfect maze. |
-| `SEED` | `str` | No | Optional seed string for deterministic, reproducible maze generation. `Default = None` |
+| `SEED` | `str` | No | Optional seed string for deterministic, reproducible maze generation. `default: None` |
 | `DELAY` | `float` | No | Frame delay in seconds during animation (default: `0.02`, `>= 0`). |
 | `ALGORITHM` | `str` | No | Generation algorithm: `"BTA"` (default) or `"Kruskal"`. |
 
@@ -112,7 +112,7 @@ ALGORITHM=BTA
 
 ### Algorithms Implemented
 1. **Recursive Backtracker (`BTA`):** Carves passages depth-first using an explicit stack, backtracking whenever a cell has no unvisited neighbors.
-2. **Randomized Kruskal's Algorithm (`Kruskal`):** Treats every corridor cell as an isolated set with a unique ID, shuffles all internal walls randomly using the seed, and removes walls between foreign sets until a single spanning tree is formed.
+2. **Randomized Kruskal's Algorithm (`Kruskal`):** Treats every corridor cell as an isolated set with a unique ID, shuffles all internal walls randomly using the seed, and removes walls between distinct sets until a single spanning tree is formed.
 3. **Pac-Man Style (`PERFECT=False`):** Extends `BTA` by knocking down one adjacent wall whenever a dead-end (3 closed walls) is encountered during backtracking, eliminating dead-ends while preventing open `3x3` rooms.
 
 ### Why These Algorithms Were Chosen
@@ -127,10 +127,12 @@ ALGORITHM=BTA
 The core maze engine is strictly decoupled from all CLI parsing, file I/O, and terminal rendering logic and is packaged inside `mazegen/` (`mazegen-1.0.0-py3-none-any.whl`).
 
 ### What Is Reusable & How to Use It
-* **`MazeGenerator` class (`from mazegen import MazeGenerator`):** Accepts clean Python arguments (`width`, `height`, `entry`, `exit`, `algorithm`, `seed`, `perfect`) and exposes:
+* **`MazeGenerator` class (`from mazegen import MazeGenerator`):** Accepts clean Python arguments (`width`, `height`, `entry`, `exit`, `algorithm` (optional; defaults to Backtracking Algorithm `'BTA'`), `seed` (optional), `perfect`) and exposes:
   * `.generate() -> list[list[int]]`: Builds the complete maze and solves the shortest path immediately (ideal for headless scripts, web backends, or automated tests).
   * `.generate_steps() -> Iterator[list[list[int]]]`: A Python generator yielding the grid state at every carving step, allowing any external UI (terminal, Pygame, MiniLibX, etc.) to animate generation at its own pace.
 * **Standalone Functions:** `grid_generator`, `build_perfect_maze`, `kruskal_algorithm`, `build_packman_style`, `find_short_way`, and `validate_maze` can also be imported individually.
+
+* Accessing `maze.messages` provides useful status updates and error messages for developers during maze generation.
 
 ### Quick Usage Example
 ```python
@@ -148,6 +150,8 @@ maze = MazeGenerator(
 grid = maze.generate()
 ```
 
+* Returns a list[list[int]]grid of'1's and '0's, where '0'represents an empty cell/corridor and'1'represents a wall. Additionally,'3'marks the Entry point,'9'marks the Exit point,'8'marks the shortest path from Entry to Exit, and'42' marks the logo placement.
+
 ---
 
 ## Team & Project Management
@@ -162,7 +166,7 @@ grid = maze.generate()
 
 ### Reflection
 * **What Worked Well:** Using Python generators (`yield` / `yield from`) kept `mazegen` 100% pure and testable while still enabling smooth real-time terminal animations. Using `Pydantic` made configuration error handling clean and reliable.
-* **What Could Be Improved:** Adding interactive terminal-resize detection during regeneration and supporting custom ASCII/Unicode box-drawing wall themes in addition to ANSI color blocks.
+* **What Could Be Improved:** Adding interactive terminal-resize detection during regeneration and supporting custom ASCII/Unicode box-drawing wall themes in addition to ANSI color blocks. A graphical display using the MiniLibX (MLX) library.
 
 ### Tools Used
 * **Python 3.10+**, **Pydantic** (data validation), **setuptools & build** (`.whl` packaging), **flake8 & mypy** (PEP 8 linting and static type checking), **Git**, and **GNU Make**.

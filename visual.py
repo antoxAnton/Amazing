@@ -45,9 +45,10 @@ def visual_generator(maze: list[list[int]],
     color_idx = 0
     short_idx = 0
     while True:
-    # 1. Clear terminal and move cursor to top-left
+        # 1. Clear terminal and move cursor to top-left
         print("\033[2J\033[H", end="")
-    # 2. Print the maze line by line (1 = wall, 0 = path, 2 = start, 3 = end)
+        # 2. Print the maze line by line
+        #   (1 = wall, 0 = path, 2 = start, 3 = end)
         wall = COLORS[color_idx]
         short = SHORT[short_idx]
         for row in maze:
@@ -60,7 +61,7 @@ def visual_generator(maze: list[list[int]],
             for sms in messages:
                 if sms:
                     print(sms)
-    # 3. Print menu and wait for user input
+        # 3. Print menu and wait for user input
         print("\n=== A-Maze-ing ===")
         print("1. Re-generate a new maze")
         print("2. Show / Hide the shortest path")

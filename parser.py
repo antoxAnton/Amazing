@@ -143,4 +143,4 @@ def read_file() -> Parameters:
     except ValueError as e:
         print(f"Error: {e}\n... Exiting")
         sys.exit(1)
-    return(result)
+    return (result)
