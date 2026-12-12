@@ -31,8 +31,8 @@ fclean: clean
 	rm -f *.whl
 
 lint:
-	$(PYTHON) -m flake8 --exclude=build,dist,.git .
-	$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(PYTHON) -m flake8 --exclude=build,dist,.git,.venv .
+	$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --exclude '(build|dist|\.git|\.venv)/'
 
 lint-strict:
 	$(PYTHON) -m flake8 --exclude=build,dist,.git .

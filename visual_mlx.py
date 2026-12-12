@@ -32,10 +32,8 @@ PALETTES = [palette1, palette2, palette3]
 color_idx = 0
 CELL_SIZE = 12
 show_solution = True
-
-
-
-
+regenerate = False
+win_ptr = None
 
 m = Mlx()
 mlx_ptr = m.mlx_init()
@@ -44,8 +42,11 @@ if mlx_ptr is None:
     raise RuntimeError("mlx_init() failed")
 
 
+def handle_key(keynum: int, grid: list[list[int]]) -> None:
+    """Take in keystrokes and provide different functionalities as:
+    exiting, changing colors, displaying solution path
+    regenerating the maze"""
 
-def handle_key(keynum, grid) -> None:
     global color_idx, show_solution, regenerate
 
     if keynum == 65307:
@@ -59,16 +60,23 @@ def handle_key(keynum, grid) -> None:
     elif keynum == 114:
         regenerate = True
         m.mlx_loop_exit(mlx_ptr)
-    
-def close_window(param) -> None:
+
+
+def close_window(param: None) -> None:
+    """Exit the MLX loop to allow the window to close."""
     m.mlx_loop_exit(mlx_ptr)
 
-def draw_square(x: int, y: int, size: int, color: int)-> None:
+
+def draw_square(x: int, y: int, size: int, color: int) -> None:
+    """Draw one square using nested loops and pixel put"""
     for py in range(y, y+size):
         for px in range(x, x+size):
             m.mlx_pixel_put(mlx_ptr, win_ptr, px, py, color)
 
+
 def draw_maze(grid: list[list[int]]) -> None:
+    """Use draw_square with selected palette and
+    passed grid values to visualize maze and solution"""
     for y, row in enumerate(grid):
         for x, cell in enumerate(row):
             if cell == 8 and not show_solution:
@@ -80,6 +88,8 @@ def draw_maze(grid: list[list[int]]) -> None:
 
 
 def visual_generator(grid: list[list[int]]) -> None:
+    """Manage the graphical maze visualization,
+    window lifecycle, and event handling."""
     global win_ptr, regenerate
     regenerate = False
 
