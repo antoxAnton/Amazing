@@ -1,5 +1,5 @@
 from mlx.mlx import Mlx
-from mazegen import MazeGenerator
+import sys
 
 palette1 = {
     0: 0xFFF1E8D5,
@@ -30,7 +30,8 @@ palette3 = {
 
 PALETTES = [palette1, palette2, palette3]
 color_idx = 0
-CELL_SIZE = 20
+CELL_SIZE = 12
+show_solution = True
 
 
 
@@ -41,48 +42,63 @@ mlx_ptr = m.mlx_init()
 
 if mlx_ptr is None:
     raise RuntimeError("mlx_init() failed")
-win_ptr = m.mlx_new_window(mlx_ptr, 200, 200, "test")
-if win_ptr is None:
-    raise RuntimeError("mlx_new_window() failed")
 
 
-def handle_key(keynum, grid)-> None:
-    global color_idx
-    if keynum == 65307: 
+
+def handle_key(keynum, grid) -> None:
+    global color_idx, show_solution, regenerate
+
+    if keynum == 65307:
         m.mlx_loop_exit(mlx_ptr)
     elif keynum == 99:
         color_idx = (color_idx + 1) % len(PALETTES)
         draw_maze(grid)
+    elif keynum == 115:
+        show_solution = not show_solution
+        draw_maze(grid)
+    elif keynum == 114:
+        regenerate = True
+        m.mlx_loop_exit(mlx_ptr)
     
-
+def close_window(param) -> None:
+    m.mlx_loop_exit(mlx_ptr)
 
 def draw_square(x: int, y: int, size: int, color: int)-> None:
     for py in range(y, y+size):
         for px in range(x, x+size):
             m.mlx_pixel_put(mlx_ptr, win_ptr, px, py, color)
 
-def draw_maze(grid: list[list[int]])-> None:
+def draw_maze(grid: list[list[int]]) -> None:
     for y, row in enumerate(grid):
-        for x, column in enumerate(row):
-            color = PALETTES[color_idx][column]
-            draw_square(x * CELL_SIZE,  y * CELL_SIZE, CELL_SIZE, color)
+        for x, cell in enumerate(row):
+            if cell == 8 and not show_solution:
+                color = PALETTES[color_idx][0]
+            else:
+                color = PALETTES[color_idx][cell]
+
+            draw_square(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, color)
 
 
+def visual_generator(grid: list[list[int]]) -> None:
+    global win_ptr, regenerate
+    regenerate = False
 
+    width = len(grid[0]) * CELL_SIZE
+    height = len(grid) * CELL_SIZE
 
-def main() -> None:
-   
-    #draw_square(1, 1, 10, 0xFFFF0000)
-    #draw_square(50, 100, 10, BLUE)
-    maze = MazeGenerator(4, 4, (0,0), (3,3))
+    win_ptr = m.mlx_new_window(
+        mlx_ptr, width, height, "A-Maze-ing"
+    )
+    if win_ptr is None:
+        raise RuntimeError("mlx_new_window() failed")
 
-    grid = maze.generate()
     m.mlx_key_hook(win_ptr, handle_key, grid)
-    draw_maze(grid)
+    m.mlx_hook(win_ptr, 33, 0, close_window, None)
 
+    draw_maze(grid)
     m.mlx_loop(mlx_ptr)
 
+    m.mlx_destroy_window(mlx_ptr, win_ptr)
 
-
-if __name__=="__main__":
-    main()
+    if not regenerate:
+        sys.exit(0)

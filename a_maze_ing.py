@@ -7,6 +7,7 @@ import time
 import sys
 
 import visual
+#import visual_mlx
 import parser
 import exporter
 from mazegen import MazeGenerator
@@ -44,3 +45,4 @@ if __name__ == "__main__":
         hexa = exporter.make_file(maze.grid, params.entry, params.exit)
         write_to_file(hexa, params.output_file)
         visual.visual_generator(maze.grid, maze.messages)
+        #visual_mlx.visual_generator(maze.grid)
