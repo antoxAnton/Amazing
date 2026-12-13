@@ -331,6 +331,34 @@ def kruskal_algorithm(
         pass
     return grid
 
+def prim_algorithm_steps(grid: list[list[int]], seed: str | None = None) -> Iterator[list[list[int]]]:
+    """Generate a perfect maze using randomized Prim's algorithm using yield."""
+    if seed is None:
+        rng = random.Random()
+    else:
+        rng = random.Random(seed)
+    y = rng.randrange(1, len(grid), 2)
+    x = rng.randrange(1, len(grid[0]), 2)
+
+    while grid[y][x] == 42:
+        y = rng.randrange(1, len(grid), 2)
+        x = rng.randrange(1, len(grid[0]), 2)
+    grid[y][x] = 0
+    frontier = []
+    directions = [(0, -2), (0, 2), (-2, 0), (2, 0)] 
+    for changey, changex in directions:
+        newy = y + changey
+        newx = x + changex
+        if newy > 0 and newy < len(grid) - 1:
+            if newx > 0 and newx < len(grid[0]) - 1:
+                if grid[newy][newx] in (1, 3, 9):
+                    frontier.append((y, x, newy, newx))
+    while frontier:
+        index = rng.randrange(len(frontier))
+                          
+
+
+
 
 def run_short_way(
         grid: list[list[int]], stack: list[tuple[int, int]]
