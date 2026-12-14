@@ -4,14 +4,15 @@
 
 ## Description
 
-**A-Maze-ing** is a configurable maze generator, shortest-path solver, and interactive terminal visualizer built in Python as part of the 42 Common Core curriculum.
+**A-Maze-ing** is a configurable maze generator, shortest-path solver, and interactive terminal visualizer (alternative graphical visualization) built in Python as part of the 42 Common Core curriculum.
 
 The goal of the project is to parse and validate user configuration files, generate reproducible perfect or imperfect mazes (incorporating a centered `"42"` block when dimensions allow), compute the shortest path from entry to exit, export the result in a compact hexadecimal wall-bitmask format, and decouple the core generation engine into a standalone, `pip`-installable Python package (`mazegen`).
 
 ### Key Features
-* **Multiple Generation Algorithms:** Supports Recursive Backtracker (`BTA`), Randomized Kruskal's Algorithm (`Kruskal`), and a loop-generating Pac-Man-style variant.
+* **Multiple Generation Algorithms:** Supports Recursive Backtracker (`BTA`), Randomized Kruskal's Algorithm (`Kruskal`), Randomized Prim's Algorithm ('Prim') and a loop-generating Pac-Man-style variant.
 * **Guaranteed Shortest Path:** Uses Breadth-First Search (BFS) to find the optimal route and exports step-by-step cardinal directions (`N`, `E`, `S`, `W`).
 * **Real-Time Terminal Animation:** Uses Python generators (`yield` / `yield from`) and ANSI escape sequences (`\033`) to animate maze carving frame-by-frame, followed by an interactive menu to regenerate, toggle the shortest path, or change wall colors.
+* **Interactive Graphical Visualization:** Uses MiniLibX (`MLX`) to render the maze in a graphical window, with keyboard event hooks to regenerate the maze, toggle the shortest path, and dynamically switch between predefined color palettes.
 * **Strict Configuration Validation:** Powered by `Pydantic` to catch missing keys, duplicate entries, invalid types, and out-of-bounds coordinates before execution.
 
 ---
@@ -68,7 +69,16 @@ make clean
 # Or remove generated .whl files as well:
 make fclean
 ```
+### Graphical Visualizer (MiniLibX)
 
+An optional graphical visualizer is provided in `visual_mlx.py`. To use it, install the MiniLibX (`MLX`) library manually and adjust `a_maze_ing.py` to invoke the graphical visualizer instead of the default terminal visualizer.
+
+| Key | Action |
+| :---: | :--- |
+| `C` | Cycle through predefined color palettes. |
+| `S` | Toggle shortest-path visibility. |
+| `R` | Regenerate the maze. |
+| `ESC` | Close the graphical window. |
 ---
 
 ## Configuration File Format
@@ -85,7 +95,7 @@ The configuration file consists of `KEY=VALUE` pairs (one per line). Blank lines
 | `PERFECT` | `bool` | Yes | `True` for a perfect maze (no loops); `False` for an imperfect maze. |
 | `SEED` | `str` | No | Optional seed string for deterministic, reproducible maze generation. `default: None` |
 | `DELAY` | `float` | No | Frame delay in seconds during animation (default: `0.02`, `>= 0`). |
-| `ALGORITHM` | `str` | No | Generation algorithm: `"BTA"` (default) or `"Kruskal"`. |
+| `ALGORITHM` | `str` | No | Generation algorithm: `"BTA"` (default), `"Kruskal"` or 'Prim'. |
 
 ### Example `config.txt`
 ```ini
@@ -114,11 +124,13 @@ ALGORITHM=BTA
 1. **Recursive Backtracker (`BTA`):** Carves passages depth-first using an explicit stack, backtracking whenever a cell has no unvisited neighbors.
 2. **Randomized Kruskal's Algorithm (`Kruskal`):** Treats every corridor cell as an isolated set with a unique ID, shuffles all internal walls randomly using the seed, and removes walls between distinct sets until a single spanning tree is formed.
 3. **Pac-Man Style (`PERFECT=False`):** Extends `BTA` by knocking down one adjacent wall whenever a dead-end (3 closed walls) is encountered during backtracking, eliminating dead-ends while preventing open `3x3` rooms.
+4. **Randomized Prim's Algorithm (`Prim`):** Maintains a frontier of possible connections between visited and unvisited cells. Randomly selects connections, removes walls between cells, and expands the frontier until all accessible cells are connected.
 
 ### Why These Algorithms Were Chosen
 * **Recursive Backtracker (`BTA`)** produces long, winding corridors with natural dead-ends that look visually engaging during step-by-step terminal animation.
 * **Kruskal's Algorithm** provides a completely different structural texture (shorter branches and uniform randomness) while serving as a great benchmark for deterministic set-merging.
 * **BFS Pathfinding** was chosen over DFS for solving because BFS guarantees the mathematically shortest path even when `PERFECT=False` introduces loops and multiple routes.
+* **Randomized Prim's Algorithm** produces shorter corridors and a highly branched maze structure by expanding from multiple previously visited cells. It provides an alternative to the depth-first approach of `BTA` and the set-merging approach of Kruskal's algorithm.
 
 ---
 
@@ -157,14 +169,14 @@ grid = maze.generate()
 ## Team & Project Management
 
 ### Roles
-* **`akravche`:** Architecture design, `BTA` and `Kruskal` algorithms implementation, `Pydantic` configuration parser (`parser.py`), maze generation algorithms & `mazegen` packaging (`generator.py`), BFS solver, hexadecimal exporter (`exporter.py`), and ANSI terminal visualizer (`visual.py`). *(Update if working with a partner.)*
-* **`teder`:** Testing of program run, `Prim` algorithm implementation, graphical display using the MiniLibX (MLX) library.
-
+* **`<akravche>`:** Architecture design, `Pydantic` configuration parser (`parser.py`), maze generation algorithms & `mazegen` packaging (`generator.py`), BFS solver, hexadecimal exporter (`exporter.py`), and ANSI terminal visualizer (`visual.py`). *(Update if working with a partner.)*
+* **`<teder>`:**  Implementation of Randomized Prim's Algorithm, MiniLibX graphical visualizer
+                  (visual_mlx.py) -> interactive keyboard controls, dynamic color palletes testing debugging and documentation
 ### Planning & Evolution
 1. **Phase 1 — Core Grid & Algorithms:** Started with a `(2W + 1) x (2H + 1)` integer matrix representation and implemented `BTA` alongside centered `"42"` logo placement with collision shifting.
 2. **Phase 2 — Parser, Solver & Exporter:** Added `Pydantic` validation, BFS shortest-path reconstruction, and 4-bit hexadecimal wall encoding (`N=1, E=2, S=4, W=8`).
 3. **Phase 3 — Decoupling & Packaging:** Refactored the generation loops using `yield` and `yield from` to strip all UI dependencies out of the engine, added Kruskal's algorithm and `3x3` room validation, and bundled `mazegen` via `pyproject.toml`.
-
+4. **Phase 4 — Extended Algorithms & Graphical Visualization: Implementation Randomized Prim's Algorithm as an additional maze generation method and developed a graphical visualizer using MiniLibx (MLX), supporting interactive maze regeneration, shortest-path visualization, and dynamic color palettes.
 ### Reflection
 * **What Worked Well:** Using Python generators (`yield` / `yield from`) kept `mazegen` 100% pure and testable while still enabling smooth real-time terminal animations. Using `Pydantic` made configuration error handling clean and reliable.
 * **What Could Be Improved:** Adding interactive terminal-resize detection during regeneration and supporting custom ASCII/Unicode box-drawing wall themes in addition to ANSI color blocks. A graphical display using the MiniLibX (MLX) library.
@@ -189,3 +201,4 @@ AI assistance was used as a learning and code-review aid during development for 
 * **Packaging & Tooling:** Reviewing `pyproject.toml` structure, `src/` package layout, and `Makefile` targets for `build`, `flake8`, and `mypy`.
 * **Debugging & Edge Cases:** Identifying subtle issues such as Python `set` hash-seed non-determinism with `SEED`, `ValidationError` vs. `ValueError` exception ordering in `Pydantic`, and `3x3` open-room boundary indexing.
 * **Documentation:** Proofreading docstrings for PEP 257 compliance and structuring this `README.md`.
+
