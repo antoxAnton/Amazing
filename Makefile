@@ -7,7 +7,6 @@ PIP := $(PYTHON) -m pip
 .PHONY: install build run debug clean fclean lint lint-strict
 
 install:
-	$(PIP) install --upgrade pip
 	$(PIP) install pydantic flake8 mypy build
 	$(PIP) install -e ./$(PKG_DIR)
 
