@@ -73,6 +73,13 @@ make fclean
 
 An optional graphical visualizer is provided in `visual_mlx.py`. To use it, install the MiniLibX (`MLX`) library manually and adjust `a_maze_ing.py` to invoke the graphical visualizer instead of the default terminal visualizer.
 
+To install MiniLibX on Ubuntu, run the following command inside your active virtual environment:
+
+```bash
+python3 -m pip install ubuntu/mlx-2.2-py3-none-any.whl
+```
+
+Adjust a_maze_ing.py to invoke the graphical visualizer instead of the default terminal visualizer.
 | Key | Action |
 | :---: | :--- |
 | `C` | Cycle through predefined color palettes. |
@@ -169,18 +176,17 @@ grid = maze.generate()
 ## Team & Project Management
 
 ### Roles
-* **`<akravche>`:** Architecture design, `Pydantic` configuration parser (`parser.py`), maze generation algorithms & `mazegen` packaging (`generator.py`), BFS solver, hexadecimal exporter (`exporter.py`), and ANSI terminal visualizer (`visual.py`). *(Update if working with a partner.)*
+* **`<akravche>`:** Architecture design, `Pydantic` configuration parser (`parser.py`), maze generation algorithms & `mazegen` packaging (`generator.py`), BFS solver, hexadecimal exporter (`exporter.py`), and ANSI terminal visualizer (`visual.py`).
 * **`<teder>`:**  Implementation of Randomized Prim's Algorithm, MiniLibX graphical visualizer
-                  (visual_mlx.py) -> interactive keyboard controls, dynamic color palletes testing debugging and documentation
+                  (visual_mlx.py) -> interactive keyboard controls, dynamic color palettes testing debugging and documentation
 ### Planning & Evolution
 1. **Phase 1 — Core Grid & Algorithms:** Started with a `(2W + 1) x (2H + 1)` integer matrix representation and implemented `BTA` alongside centered `"42"` logo placement with collision shifting.
 2. **Phase 2 — Parser, Solver & Exporter:** Added `Pydantic` validation, BFS shortest-path reconstruction, and 4-bit hexadecimal wall encoding (`N=1, E=2, S=4, W=8`).
 3. **Phase 3 — Decoupling & Packaging:** Refactored the generation loops using `yield` and `yield from` to strip all UI dependencies out of the engine, added Kruskal's algorithm and `3x3` room validation, and bundled `mazegen` via `pyproject.toml`.
-4. **Phase 4 — Extended Algorithms & Graphical Visualization: Implementation Randomized Prim's Algorithm as an additional maze generation method and developed a graphical visualizer using MiniLibx (MLX), supporting interactive maze regeneration, shortest-path visualization, and dynamic color palettes.
+4. **Phase 4 — Extended Algorithms & Graphical Visualization:** Implementation Randomized Prim's Algorithm as an additional maze generation method and developed a graphical visualizer using MiniLibX (MLX), supporting interactive maze regeneration, shortest-path visualization, and dynamic color palettes.
 ### Reflection
 * **What Worked Well:** Using Python generators (`yield` / `yield from`) kept `mazegen` 100% pure and testable while still enabling smooth real-time terminal animations. Using `Pydantic` made configuration error handling clean and reliable.
-* **What Could Be Improved:** Adding interactive terminal-resize detection during regeneration and supporting custom ASCII/Unicode box-drawing wall themes in addition to ANSI color blocks. A graphical display using the MiniLibX (MLX) library.
-
+* **What Could Be Improved:** Adding interactive terminal-resize detection during regeneration and supporting custom ASCII/Unicode box-drawing wall themes in addition to ANSI color blocks.
 ### Tools Used
 * **Python 3.10+**, **Pydantic** (data validation), **setuptools & build** (`.whl` packaging), **flake8 & mypy** (PEP 8 linting and static type checking), **Git**, and **GNU Make**.
 
