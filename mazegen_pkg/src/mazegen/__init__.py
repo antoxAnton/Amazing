@@ -8,6 +8,7 @@ from .generator import (
     grid_generator,
     kruskal_algorithm,
     kruskal_algorithm_steps,
+    prim_algorithm_steps,
     set_start_end,
     validate_maze,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "build_packman_style",
     "kruskal_algorithm_steps",
     "kruskal_algorithm",
+    "prim_algorithm_steps",
     "find_short_way",
     "validate_maze",
 ]
