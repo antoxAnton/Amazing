@@ -364,12 +364,12 @@ def prim_algorithm_steps(grid: list[list[int]], seed: str | None = None) -> Iter
             grid[wall_y][wall_x] = 0
             grid[newy][newx] = 0
         for changey, changex in directions:
-            newy = y + changey
-            newx = x + changex
-            if newy > 0 and newy < len(grid) - 1:
-                if newx > 0 and newx < len(grid[0]) - 1:
-                    if grid[newy][newx] in (1, 3, 9):
-                        frontier.append((y, x, newy, newx))
+            ny = newy + changey
+            nx = newx + changex
+            if ny > 0 and ny < len(grid) - 1:
+                if nx > 0 and nx < len(grid[0]) - 1:
+                    if grid[ny][nx] in (1, 3, 9):
+                        frontier.append((newy, newx, ny, nx))
         yield grid 
 
          
