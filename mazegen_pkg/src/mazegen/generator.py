@@ -356,7 +356,16 @@ def prim_algorithm_steps(grid: list[list[int]], seed: str | None = None) -> Iter
                     frontier.append((y, x, newy, newx))
 
     while frontier:
-        index - rng.randrange(len(frontier))
+        index = rng.randrange(len(frontier))
+        y, x, newy, newx = frontier.pop(index)
+        if grid[newy][newx] in (1, 3, 9):
+            wall_x = (newx + x) // 2
+            wall_y = (newy + y) // 2
+            grid[wall_y][wall_x] == 0
+            grid_[newy][newx] == 0
+            frontier.append((y, x, newy, newx))
+
+         
 
 
 
