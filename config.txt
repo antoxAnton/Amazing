@@ -7,5 +7,5 @@ PERFECT=True
 
 #DELAY=0.5
 #SEED=123
-ALGORITHM=Kruskal
+ALGORITHM=Prim
 # Kruskal or BTA
