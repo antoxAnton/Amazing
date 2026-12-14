@@ -1,11 +1,11 @@
 WIDTH=15
 HEIGHT=15
-ENTRY=1,2
-EXIT=3,5
+ENTRY=1,1
+EXIT=14,2
 OUTPUT_FILE=maze.txt
 PERFECT=True
 
 #DELAY=0.5
-SEED=123
-ALGORITHM=Kruskal
-# Kruskal or BTA
+#SEED=123
+ALGORITHM=Prim
+# Kruskal or BTA or Prim 

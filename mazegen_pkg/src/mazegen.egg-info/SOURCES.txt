@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 LICENSE
+=======
+>>>>>>> origin/feature/mlx-visualizer
 pyproject.toml
 src/mazegen/__init__.py
 src/mazegen/generator.py

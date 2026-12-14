@@ -7,6 +7,7 @@ import time
 import sys
 
 import visual
+#import visual_mlx
 import parser
 import exporter
 from mazegen import MazeGenerator
@@ -37,10 +38,11 @@ if __name__ == "__main__":
             sys.exit(1)
         for step_idx, current_grid in enumerate(maze.generate_steps()):
             visual.frame_render(
-                current_grid, maze.messages, first_frame=(step_idx == 0),
+                   current_grid, maze.messages, first_frame=(step_idx == 0),
             )
             time.sleep(params.delay)
-
+            pass
         hexa = exporter.make_file(maze.grid, params.entry, params.exit)
         write_to_file(hexa, params.output_file)
         visual.visual_generator(maze.grid, maze.messages)
+#       visual_mlx.visual_generator(maze.grid)

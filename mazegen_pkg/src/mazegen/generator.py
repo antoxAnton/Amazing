@@ -332,6 +332,55 @@ def kruskal_algorithm(
     return grid
 
 
+def prim_algorithm_steps(grid: list[list[int]], seed: str | None = None) -> Iterator[list[list[int]]]:
+    """Generate perfect maze with randomized Prim algorithm using yield"""
+    if seed is None:
+        rng = random.Random()
+    else:
+        rng = random.Random(seed)
+    y = rng.randrange(1, len(grid), 2)
+    x = rng.randrange(1, len(grid[0]), 2)
+
+    while grid[y][x] == 42:
+        y = rng.randrange(1, len(grid), 2)
+        x = rng.randrange(1, len(grid[0]), 2)
+    grid[y][x] = 0
+    frontier = []
+    directions = [(0, -2), (0, 2), (-2, 0), (2, 0)]
+    for changey, changex in directions:
+        newy = y + changey
+        newx = x + changex
+        if newy > 0 and newy < len(grid) - 1:
+            if newx > 0 and newx < len(grid[0]) - 1:
+                if grid[newy][newx] in (1, 3, 9):
+                    frontier.append((y, x, newy, newx))
+
+    while frontier:
+        index = rng.randrange(len(frontier))
+        y, x, newy, newx = frontier.pop(index)
+        if grid[newy][newx] in (1, 3, 9):
+            wall_x = (newx + x) // 2
+            wall_y = (newy + y) // 2
+            grid[wall_y][wall_x] = 0
+            grid[newy][newx] = 0
+        for changey, changex in directions:
+            ny = newy + changey
+            nx = newx + changex
+            if ny > 0 and ny < len(grid) - 1:
+                if nx > 0 and nx < len(grid[0]) - 1:
+                    if grid[ny][nx] in (1, 3, 9):
+                        frontier.append((newy, newx, ny, nx))
+        yield grid
+
+
+def prim_algorithm(
+        grid: list[list[int]], seed: str | None = None) -> list[list[int]]:
+    """Generate a complete Prin maze immediately without rendering."""
+    for _ in prim_algorithm_steps(grid, seed):
+        pass
+    return grid
+
+
 def run_short_way(
         grid: list[list[int]], stack: list[tuple[int, int]]
         ) -> list[list[int]]:
@@ -451,7 +500,7 @@ class MazeGenerator:
         if entry == exit:
             raise ValueError("Entry and Exit coordinates are same")
         if algorithm is not None and (
-                algorithm not in ("BTA", "Kruskal")):
+                algorithm not in ("BTA", "Kruskal", "Prim")):
             raise ValueError(
                 "Type of algorithm, if not None, must be 'BTA' or 'Kruskal'")
 
@@ -480,6 +529,8 @@ class MazeGenerator:
             yield from build_packman_style_steps(self.grid, self.seed)
         elif self.algorithm == "Kruskal":
             yield from kruskal_algorithm_steps(self.grid, self.seed)
+        elif self.algorithm == "Prim":
+            yield from prim_algorithm_steps(self.grid, self.seed)
         else:
             yield from build_perfect_maze_steps(self.grid, self.seed)
         self.messages.remove("Loading...")
