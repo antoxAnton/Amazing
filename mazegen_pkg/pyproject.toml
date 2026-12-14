@@ -1,12 +1,18 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mazegen"
 version = "1.0.0"
-description = "Maze generator and BFS shortest-path solver for 42 A-Maze-ing"
+description = "Reusable maze generator module for 42 A-Maze-ing"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "akravche", email = "akravche@student.42vienna.com" },
+    { name = "teder", email = "teder@student.42vienna.com" }
+]
 dependencies = []
 
 [tool.setuptools.packages.find]

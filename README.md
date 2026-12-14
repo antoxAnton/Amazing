@@ -157,7 +157,8 @@ grid = maze.generate()
 ## Team & Project Management
 
 ### Roles
-* **`<login1>`:** Architecture design, `Pydantic` configuration parser (`parser.py`), maze generation algorithms & `mazegen` packaging (`generator.py`), BFS solver, hexadecimal exporter (`exporter.py`), and ANSI terminal visualizer (`visual.py`). *(Update if working with a partner.)*
+* **`akravche`:** Architecture design, `BTA` and `Kruskal` algorithms implementation, `Pydantic` configuration parser (`parser.py`), maze generation algorithms & `mazegen` packaging (`generator.py`), BFS solver, hexadecimal exporter (`exporter.py`), and ANSI terminal visualizer (`visual.py`). *(Update if working with a partner.)*
+* **`teder`:** Testing of program run, `Prim` algorithm implementation, graphical display using the MiniLibX (MLX) library.
 
 ### Planning & Evolution
 1. **Phase 1 — Core Grid & Algorithms:** Started with a `(2W + 1) x (2H + 1)` integer matrix representation and implemented `BTA` alongside centered `"42"` logo placement with collision shifting.
