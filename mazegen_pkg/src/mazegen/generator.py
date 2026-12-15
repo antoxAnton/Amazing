@@ -332,7 +332,9 @@ def kruskal_algorithm(
     return grid
 
 
-def prim_algorithm_steps(grid: list[list[int]], seed: str | None = None) -> Iterator[list[list[int]]]:
+def prim_algorithm_steps(
+        grid: list[list[int]], seed: str | None = None
+        ) -> Iterator[list[list[int]]]:
     """Generate perfect maze with randomized Prim algorithm using yield"""
     if seed is None:
         rng = random.Random()
@@ -451,7 +453,7 @@ def find_short_way(grid: list[list[int]], start: list[int]) -> Any:
 def validate_maze(grid: list[list[int]]) -> str:
     """Validate that the maze contains no open 3 x 3 rooms."""
     for cy in range(1, len(grid) - 4, 2):
-        for cx in range(1, len(grid) - 4, 2):
+        for cx in range(1, len(grid[0]) - 4, 2):
             if (
                 grid[cy][cx + 1] != 1
                 and grid[cy][cx + 3] != 1

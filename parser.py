@@ -53,7 +53,9 @@ class Parameters(BaseModel):
         if self.algorithm is not None and (
                 self.algorithm not in ("BTA", "Kruskal", "Prim")):
             raise ValueError(
-                "Type of algorithm, if not None, must be 'BTA', 'Kruskal' or 'Prim'")
+                "Type of algorithm, if not None, must be 'BTA',"
+                "'Kruskal' or 'Prim'"
+                )
         return self
 
 

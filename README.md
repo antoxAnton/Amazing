@@ -69,17 +69,18 @@ make clean
 # Or remove generated .whl files as well:
 make fclean
 ```
-### Graphical Visualizer (MiniLibX)
+### Bonus: Graphical Visualizer (MiniLibX)
 
 An optional graphical visualizer is provided in `visual_mlx.py`. To use it, install the MiniLibX (`MLX`) library manually and adjust `a_maze_ing.py` to invoke the graphical visualizer instead of the default terminal visualizer.
 
-To install MiniLibX on Ubuntu, run the following command inside your active virtual environment:
+To unpack and install MiniLibX on Ubuntu, run the following command inside your active virtual environment:
 
 ```bash
+tar -xzf mlx-2.2.tgz
 python3 -m pip install ubuntu/mlx-2.2-py3-none-any.whl
 ```
 
-Adjust a_maze_ing.py to invoke the graphical visualizer instead of the default terminal visualizer.
+ Adjust a_maze_ing.py to invoke the graphical visualizer instead of the default terminal visualizer.
 | Key | Action |
 | :---: | :--- |
 | `C` | Cycle through predefined color palettes. |
